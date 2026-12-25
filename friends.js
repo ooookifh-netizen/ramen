@@ -2,7 +2,7 @@
 /*LG*/
 /* 会社の価値（点）＝（1日の営業利益×30日分 ＋ 純資産 ＋ 店舗数×10万円）÷1万円 */
 const sumTo=(c,l)=>c.slice(0,l).reduce((a,b)=>a+b,0);
-function company(){const s=BASE||S,ch=s.ch||1,eq=['noodle','ticket','dish','seat','sign'].reduce((a,k)=>a+sumTo(U[k].c,s.up[k]),0)*.5+(ch>1&&s.c?Object.keys(SY).reduce((a,k)=>a+sumTo(SY[k].c,s.c.sy[k]),0)*.5:0);
+function company(){const s=BASE||S,ch=s.ch||1,eq=(ch===2?s.c.st.map((x,k)=>k===s.c.m?s.up:x.up):[s.up]).reduce((t,u)=>t+['noodle','ticket','dish','seat','sign'].reduce((a,k)=>a+sumTo(U[k].c,u[k]),0),0)*.5;
  const p=s.pr3?.ch===ch&&s.pr3.a.length?s.pr3.a.reduce((a,b)=>a+b,0)/s.pr3.a.length:0,st=ch===3?s.h.reg.reduce((a,g)=>a+g.n,0):ch===2?s.c.st.length:1,as=s.money-(s.loan||0)+eq;
  return{val:Math.round(cl((Math.max(0,p)*30+Math.max(0,as)+st*1e5)/1e4,0,1e9)),pr:Math.round(cl(p,-1e11,1e11)),st:Math.min(5000,st),as:Math.round(cl(as,-1e13,1e13)),ch,d:ch===3?s.h.m:ch===2?s.c.day:s.day}}
 /* 決算のたびに、直近3回の1日あたり利益を覚える（3章は月の利益を30で割る） */

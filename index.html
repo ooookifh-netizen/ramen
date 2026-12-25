@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>深夜のラーメン屋</title>
-<meta name="claude:search" content="夜の屋台街でラーメン屋を営むブラウザゲーム。注文どおりに麺・スープ・具を選んで出し、稼いだお金で券売機や製麺機、バイトを入れて店を自動化していく。赤字が続くと倒産する。2章では街の地図に店を出し、店長を置いて10店舗のチェーンを目指す。友達とグループを作り、会社の規模や、毎日変わる3分間の対戦で順位を競える。3章では本社の社長として予算を配り、全国8地方でシェア1位を狙う。融資も使える。経営シミュレーション、放置系、クリッカー、レストランゲーム。">
+<meta name="claude:search" content="夜の屋台街でラーメン屋を営むブラウザゲーム。注文どおりに麺・スープ・具を選んで出し、稼いだお金で券売機や製麺機、バイトを入れて店を自動化していく。赤字が続くと倒産する。2章では2号店、3号店と店を増やし、店長を置いて全店を黒字にする。友達とグループを作り、会社の規模や、毎日変わる3分間の対戦で順位を競える。3章では本社の社長として予算を配り、全国8地方でシェア1位を狙う。融資も使える。経営シミュレーション、放置系、クリッカー、レストランゲーム。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -25,6 +25,7 @@ h1,h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1.15;
 <div id="clock"><i></i></div>
 <button id="upd" data-up="1" hidden></button>
 <div id="ctl"></div>
+<div id="stb"></div>
 <style>
 main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr)}
 #scene{position:relative;background:var(--night);overflow:hidden}
@@ -95,7 +96,7 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1f
 #card button{width:100%;min-height:52px;border-radius:12px;background:var(--red);color:#fff;font-weight:900;font-size:17px;margin-top:8px}#card button+button{background:var(--wood)}#card svg{width:150px;display:block;margin:0 auto}
 #card .warn{background:var(--ink);color:var(--ok);padding:8px 12px;border-radius:10px;font-weight:700}
 </style>
-<aside id="shop"><div id="goal"></div><h2>スタッフ</h2><div id="staffp"></div><h2 style="margin-top:20px">営業時間</h2><p style="font-size:14px;margin:0">変えた時間は、明日から使われます。</p><div id="hrsp"></div><h2 style="margin-top:20px">設備</h2><div id="ups"></div><div id="loan"></div><h2 style="margin-top:20px">味の研究</h2><p>レシピは、間違えずに自分で5杯作るごとに1つ、食通を満足させても手に入ります。</p><div id="recs"></div><div id="sigb"></div><div id="regb"></div><button id="reset">最初からやり直す</button></aside></main>
+<aside id="shop"><div id="goal"></div><div id="stp"></div><h2>スタッフ</h2><div id="staffp"></div><h2 style="margin-top:20px">営業時間</h2><p style="font-size:14px;margin:0">変えた時間は、明日から使われます。</p><div id="hrsp"></div><h2 style="margin-top:20px">設備</h2><div id="ups"></div><div id="loan"></div><h2 style="margin-top:20px">味の研究</h2><p>レシピは、間違えずに自分で5杯作るごとに1つ、食通を満足させても手に入ります。</p><div id="recs"></div><div id="sigb"></div><div id="regb"></div><button id="reset">最初からやり直す</button></aside></main>
 <div id="veil"><div id="card" role="dialog" aria-modal="true"></div></div>
 <script>
 /*L*/
@@ -181,6 +182,7 @@ function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Ma
 <script src="ch3.js"></script>
 <script src="daily.js"></script>
 <script src="floor.js"></script>
+<script src="stores.js"></script>
 <script src="friends.js"></script>
 <script src="update.js"></script>
 <script>{
@@ -196,13 +198,14 @@ const regUI=()=>`<h2 style="margin-top:20px">常連帳</h2><p style="font-size:1
 const loanUI=(y,u)=>{const l=S.loan||0,room=Math.max(0,loanMax()-l);return`<h2 style="margin-top:20px">融資</h2><p style="font-size:14px;margin:0 0 8px">借入 <b>${y(l)}</b>　あと <b>${y(room)}</b> 借りられます。利息は1${u}${(rate()*100).toFixed(1)}%${l?`（${y(interest())}）`:''}。評判と利益が上がるほど、有利になります。</p><div class="ln"><button data-loan="b.25" ${room<10000?'disabled':''}>少し借りる</button><button data-loan="b1" ${room<10000?'disabled':''}>限度まで借りる</button><button data-loan="r.5" ${!l||S.money<Math.min(l,Math.max(10000,l/2))?'disabled':''}>半分返す</button><button data-loan="r1" ${!l||S.money<l?'disabled':''}>全額返す</button></div>`};
 const mood=(p,m)=>p/m<.35?-1:p/m>.75?1:0;
 const sig={};const put=(id,html)=>{if(sig[id]!==html){sig[id]=html;$(id).innerHTML=html}};
-const shopping=()=>tab==='s'&&!S.ch&&!BASE&&innerWidth<900;
+const shopping=()=>tab==='s'&&S.ch!==3&&!BASE&&innerWidth<900;
 let tab='k',paused=false,news='',newsT=0,seatFor=null;
-fx=(k,a,b,t)=>{SND.play({clean:'clean',say:'news',pay:t?'pay':'auto',rp:'up',vip:'up',vipno:'tap',cut:'lost',lost:'lost',angry:'lost'}[k],Math.min(12,S.combo||0));if(k==='say'){news=a;newsT=3.5;return}if(FL())return;const m={pay:'+'+b+(t?'（チップ'+t+'）':''),rp:'レシピ +1',vip:'食通が大満足！ レシピ +3',vipno:'食通は普通の顔だ',cut:'コンボが途切れた',lost:'列の客が帰った',angry:'怒って帰った'}[k];
+fx=(k,a,b,t)=>{if(BG)return;SND.play({clean:'clean',say:'news',pay:t?'pay':'auto',rp:'up',vip:'up',vipno:'tap',cut:'lost',lost:'lost',angry:'lost'}[k],Math.min(12,S.combo||0));if(k==='say'){news=a;newsT=3.5;return}if(FL())return;const m={pay:'+'+b+(t?'（チップ'+t+'）':''),rp:'レシピ +1',vip:'食通が大満足！ レシピ +3',vipno:'食通は普通の顔だ',cut:'コンボが途切れた',lost:'列の客が帰った',angry:'怒って帰った'}[k];
  const e=document.createElement('b');e.textContent=m;const w=$('scene').clientWidth,r=k==='lost'?{x:20,y:250}:{x:Math.min(w-150,Math.max(8,w/2+(a-2.5)*Math.min(640,w-32)/6-36)),y:k==='rp'?150:120};e.style.left=r.x+'px';e.style.top=r.y+'px';if(k==='lost'||k==='angry')e.style.color='#ffb3a3';$('fx').append(e);setTimeout(()=>e.remove(),1200)};
-function draw(){document.body.classList.toggle('ch2',S.ch===2);document.body.classList.toggle('ch3',S.ch===3);document.body.classList.toggle('help',!!BASE);document.body.classList.toggle('fl',FL());if(FL())migrate();put('ctl',FV.ctl());$('upd').hidden=!UP.has();put('upd',UP.label());
+function draw(){document.body.classList.toggle('n2',S.ch===2);document.body.classList.toggle('ch3',S.ch===3);document.body.classList.toggle('help',!!BASE);document.body.classList.toggle('fl',FL());if(FL())migrate();put('ctl',FV.ctl());$('upd').hidden=!UP.has();put('upd',UP.label());
  $('money').textContent=yen(S.money);$('money').className=S.money<0?'neg':'';$('rep').textContent=Math.round(S.rep);$('rp').textContent=S.rp;$('day').textContent=S.day+'日目';$('clock').firstChild.style.width=Math.min(100,S.t/(FL()?hoursOf(S.hr)*HOUR:DAY)*100)+'%';
- if(S.ch>1){(S.ch===3?C3:C2).draw();$('pause').textContent=paused?'再開':'一時停止';return modal()}
+ if(N2()){$('day').textContent=S.c.day+'日目・'+S.c.st.length+'店';put('stb',NV.bar())}
+ if(S.ch===3){C3.draw();$('pause').textContent=paused?'再開':'一時停止';return modal()}
  if(BASE){$('day').textContent='残り'+Math.ceil(S.help)+'秒';$('clock').firstChild.style.width=S.help/(S.hm||30)*100+'%'}
  const a=FL()?actF():act(),n=seatsN();let cooking=0;
  if(FL()){FV.info(put);cooking=F?F.a.some(a=>a.w&&a.act==='cook'):0}else{
@@ -224,8 +227,8 @@ function draw(){document.body.classList.toggle('ch2',S.ch===2);document.body.cla
  const row=(l,r,cs)=>'<div>'+l.map((x,i)=>r===1&&!soups().includes(i)?'':`<button data-r="${r}" data-v="${i}" class="${a&&a.k===r?'':'off'}"><i style="background:${cs[i]}"></i>${x}</button>`).join('')+'</div>';
  put('picks',row(N,0,['#fff1b8','#ffd04f'])+row(SP,1,SC)+row(T,2,['#e59a7c','#ff9d1e','#4f9a3a','#1d3029']));
  const ups=(o,l,cur,u)=>Object.entries(o).map(([k,x])=>{const c=x.c[l[k]];return`<div class="up"><div><strong>${x.n}</strong>　Lv.${l[k]}<small>${x.d}${x.w?`（日給${x.w}円から。毎日成長する）${l[k]?crewOf(k).map(p=>`<br>${p.n}：${TR[p.t].n}、速さ${Math.round(p.sp*100)}%、日給${yen(Math.round(p.pay*x.w/10)*10)}`).join(''):''}`:''}</small></div><button data-buy="${k}" ${c===undefined||cur<c?'disabled':''}>${c===undefined?'最大':u(c)}</button></div>`}).join('');
- put('staffp',FV.staffUI(yen));put('hrsp',FV.hrUI());put('ups',ups({noodle:U.noodle,ticket:U.ticket,dish:U.dish,seat:U.seat,sign:U.sign},S.up,S.money,yen));put('recs',ups(R,S.rec,S.rp,c=>'レシピ '+c));
- put('goal',S.clear?'1章クリア済み。このまま店を育てられます。<br><button data-go="ch2" style="background:var(--cream);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;margin-top:6px;font-weight:900">2章へ進む</button>':S.boss?`1章の目標：大型店（30席）にして、2号店の開店資金をためる<br>今の店：${sz().n}（${sz().seats}席）<br>${yen(Math.max(0,own1()))}／${yen(FUND)}（借りたお金は数えません）`:`最初の目標：店長になる<br>4つの自動化をそろえましょう（今 ${AUTO4.filter(k=>S.up[k]).length}／4）<br>${AUTO4.map(k=>(S.up[k]?'済 ':'未 ')+U[k].n).join('　')}`);
+ put('stp',N2()?NV.top(yen):'');put('staffp',FV.staffUI(yen));put('hrsp',FV.hrUI());put('ups',ups({noodle:U.noodle,ticket:U.ticket,dish:U.dish,seat:U.seat,sign:U.sign},S.up,S.money,yen));put('recs',ups(R,S.rec,S.rp,c=>'レシピ '+c));
+ put('goal',N2()?NV.goal(yen):S.clear?'1章クリア済み。このまま店を育てられます。<br><button data-go="ch2" style="background:var(--cream);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;margin-top:6px;font-weight:900">2章へ進む</button>':S.boss?`1章の目標：大型店（30席）にして、2号店の開店資金をためる<br>今の店：${sz().n}（${sz().seats}席）<br>${yen(Math.max(0,own1()))}／${yen(FUND)}（借りたお金は数えません）`:`最初の目標：店長になる<br>4つの自動化をそろえましょう（今 ${AUTO4.filter(k=>S.up[k]).length}／4）<br>${AUTO4.map(k=>(S.up[k]?'済 ':'未 ')+U[k].n).join('　')}`);
  put('loan',loanUI(yen,'日'));put('regb',regUI());if(sig.sigb!==sigUI()){put('sigb',sigUI());$('signame').value=sg.n}
  const nw=S.ev?(S.ev.k==='tv'?'テレビ局が取材したいそうです。<div><button data-ans="0">受ける（客が殺到）</button><button data-ans="1">断る（評判が少し上がる）</button></div>':'食材の匂いが少しおかしい。食中毒の疑いがあります。<div><button data-ans="0">全部入れ替える</button><button data-ans="1">このまま使う</button></div>'):newsT>0?news:'';
  $('news').hidden=!nw;put('news',nw);
@@ -242,9 +245,9 @@ function modal(){const m=S.mode;let h='';const L=S.last;
  else if(m==='card')h='<h2>結果カード</h2><img id="cimg" alt="結果カード"><p>画像は、長押し（PCは右クリック）で保存できます。</p><button data-card="text">文章をコピー</button><button data-go="uncard">戻る</button>';
  else if(m==='away')h=`<h2>おかえりなさい</h2><p>留守の間に、店が<b>${yen(S.gain)}</b>稼ぎました。</p><button data-go="play">店に戻る</button>`;
  else if(m==='reset')h='<h2>最初からやり直しますか？</h2><p>お金も設備もすべて消えます。元に戻せません。</p><button data-go="new">やり直す</button><button data-go="play">やめる</button>';
- h=m==='talk'?talkUI(man):FR.modal(m)||DY.modal(m)||C2.modal(m)||C3.modal(m)||h;
- SND.mode(m);SND.frame({ch:S.ch||1,run:m==='play'&&!paused&&!shopping(),hot:!!BASE||!S.ch&&S.rush>0});$('veil').hidden=!h;if(sig.card!==h){put('card',h);if(h)$('card').querySelector('button').focus({preventScroll:true});if(m==='card')drawCard();DY.opened()}DY.paint();FR.paint()}
-const rankOf=()=>S.log.c?'全国制覇の社長':S.log.b?'十店舗のオーナー':S.log.a?'一人前の店長':S.boss?'店長':'見習い店主';
+ h=m==='talk'?talkUI(man):FR.modal(m)||DY.modal(m)||NV.modal(m,yen)||C3.modal(m)||h;
+ SND.mode(m);SND.frame({ch:S.ch||1,run:m==='play'&&!paused&&!shopping(),hot:!!BASE||S.ch!==3&&S.rush>0});$('veil').hidden=!h;if(sig.card!==h){put('card',h);if(h)$('card').querySelector('button').focus({preventScroll:true});if(m==='card')drawCard();DY.opened()}DY.paint();FR.paint()}
+const rankOf=()=>S.log.c?'全国制覇の社長':S.log.b?'五店舗のオーナー':S.log.a?'一人前の店長':S.boss?'店長':'見習い店主';
 const facts=()=>[S.log.a&&`1章　${S.log.a}日でクリア`,S.log.b&&`2章　${S.log.b}日でクリア`,S.log.c&&`3章　${S.log.c}か月で全国制覇`,!S.log.a&&`${S.day-1}日間の営業`,`売ったラーメン　${Math.round(S.tot).toLocaleString()}杯`,`最高コンボ　${S.best}`,`なじみの常連　${S.regs.filter(v=>v>4).length}／4人`].filter(Boolean).slice(0,6);
 async function drawCard(){const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');try{await Promise.all([document.fonts.load('60px "Dela Gothic One"','深夜のラーメン屋'),document.fonts.load('900 34px "Zen Maru Gothic"','杯')])}catch{}
  x.fillStyle='#2b1322';x.fillRect(0,0,1200,630);x.fillStyle='#421d33';[[0,330,150],[150,260,110],[260,360,170],[430,290,120],[900,320,130],[1030,250,170]].forEach(([a,b,w])=>x.fillRect(a,b,w,380));
@@ -264,6 +267,7 @@ function go(e,el){const d=el.dataset,pre={money:S.money,rp:S.rp,dirty:S.seats.fi
  else if(d.fr){FR.click(d.fr,el);if(d.fr==='back'&&S.mode==='play')paused=true;save()}
  else if(d.dy){DY.click(d.dy,el);if(d.dy==='go')paused=false;if(d.dy==='back'&&S.mode==='play')paused=true;if(d.dy!=='open')save()}
  else if(d.go==='uncard'){S.mode=S.back||'play'}
+ else if(d.n2){NV.click(d);save()}
  else if(d.c2){C2.click(d);save()}
  else if(d.c3){C3.click(d);save()}
  else if(d.loan){(d.loan[0]==='b'?borrow:repay)(+d.loan.slice(1))&&save()}
@@ -292,20 +296,20 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest('button');
 document.addEventListener('click',e=>{const el=e.target.closest('button');if(el&&!el.disabled&&(!quick(el)||e.detail===0))go(e,el)});
 document.addEventListener('input',e=>{if(e.target.id==='signame')sg.n=e.target.value});
 let last=0,sv=0;
-function back(){const sec=(Date.now()-S.at)/1000;if(sec>60&&S.mode!=='title'&&S.mode!=='talk'&&!S.mode.startsWith('bust')){const g=S.ch===3?away3(sec):S.ch===2?away2(sec):away(sec);if(g>0){S.money+=g;S.gain=g;S.mode='away'}}S.at=Date.now()}
+function back(){const sec=(Date.now()-S.at)/1000;if(sec>60&&S.mode!=='title'&&S.mode!=='talk'&&!S.mode.startsWith('bust')){const g=S.ch===3?away3(sec):S.ch===2?awayN(sec):away(sec);if(g>0){S.money+=g;S.gain=g;S.mode='away'}}S.at=Date.now()}
 /* 返事が必要な出来事の間は、倍速を1倍に戻す */
-const times=()=>S.ev||S.c&&S.ch===2&&S.c.ev||S.h&&S.ch===3&&S.h.ev?1:S.fast||1;
+const times=()=>S.ev||S.h&&S.ch===3&&S.h.ev?1:S.fast||1;
 function loop(){const now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;if(document.hidden)return;FR.watch();
  if(!paused&&!BASE&&!shopping())storyCheck();
- if(S.ch>1){for(let i=times();i>0;i--)if(S.mode==='play'&&!paused)(S.ch===3?tick3:tick2)(dt)}
+ if(S.ch===3){for(let i=times();i>0;i--)if(S.mode==='play'&&!paused)tick3(dt)}
  else if(S.mode==='play'&&!paused&&!shopping()&&FL())newsT-=dt;
- else if(S.mode==='play'&&!paused&&!shopping()){tick(dt);newsT-=dt;if(BASE&&(S.help-=dt)<=0)S.daily?DY.end():helped()}else if(S.mode==='ledger'&&(wait+=dt)>6){S.mode='play';wait=0}
+ else if(S.mode==='play'&&!paused&&!shopping()){tick(dt);newsT-=dt;if(BASE&&(S.help-=dt)<=0)S.daily?DY.end():helped()}else if((S.mode==='ledger'||S.mode==='ledger2')&&(wait+=dt)>(N2()?9:6)){S.mode='play';wait=0}
  if((sv+=dt)>3&&S.mode!=='title'){sv=0;save()}draw()}
 /* 店内はなめらかに動かすため、描画のたびに進める */
-FV.init();let fl0=0;function fframe(now){const dt=Math.min(.1,(now-fl0)/1000);fl0=now;if(FL()&&!document.hidden){if(S.mode==='play'&&!paused&&!shopping())for(let i=times();i>0&&S.mode==='play';i--)tickF(dt);if(!F||F.own!==S)build();FV.render()}requestAnimationFrame(fframe)}requestAnimationFrame(fframe);
+FV.init();let fl0=0;function fframe(now){const dt=Math.min(.1,(now-fl0)/1000);fl0=now;if(FL()&&!document.hidden){if(S.mode==='play'&&!paused&&!shopping())for(let i=times();i>0&&S.mode==='play';i--)N2()?tickN(dt):tickF(dt);if(!F||F.own!==S||F.z!==S.up.seat)build();FV.render()}requestAnimationFrame(fframe)}requestAnimationFrame(fframe);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.mode!=='title')save()}else{back();last=performance.now()}});
 function start(d){let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(s&&s.v===1){S={...fresh(),...s};if(S.mode==='reset'||S.mode==='intro2'||S.mode==='intro3')S.mode='play';back()}
+ if(s&&s.v===1){S={...fresh(),...s};if(S.mode==='reset'||S.mode==='intro2'||S.mode==='intro3')S.mode='play';convertN();if(S.ch===2&&S.c.cur!==S.c.m)mount(S.c.cur);back()}
  if(innerWidth<900)$('shop').hidden=true;last=performance.now();draw();setInterval(loop,80);FR.hash()}
 const hot=window.claude?.hot;C2.init({put,yen,man,loanUI});C3.init({put,yen,man,loanUI});hot?.snapshot?.(()=>BASE||S);hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script></body></html>

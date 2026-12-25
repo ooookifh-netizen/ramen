@@ -1,6 +1,6 @@
 /* 1章の店内：客とスタッフが歩き、席と人手と丼が回る。助っ人・今日のお題は従来の仕組みのまま */
 /*LF*/
-const FL=()=>!S.ch&&!S.help,HOUR=7,FOOD1=200;
+const FL=()=>S.ch!==3&&!S.help,HOUR=7,FOOD1=200;
 const SIZE=[{n:'屋台',seats:5,max:2,rent:700,dem:.2,b:9},{n:'小さな店',seats:10,max:4,rent:1500,dem:.42,b:17},{n:'店舗',seats:18,max:7,rent:3000,dem:.85,b:30},{n:'大型店',seats:30,max:10,rent:5500,dem:1.5,b:48}];
 const sz=()=>SIZE[S.up.seat],MT={noodle:[0,2.4,1.3,.75,.42],ticket:[0,2.4,1.3,.75,.4],dish:[0,2.6,1.4,.8,.42]};
 /* 時間帯：朝・昼・晩。1時間=8秒 */
@@ -17,16 +17,16 @@ function migrate(){if(S.fv)return;S.fv=1;S.hr=S.hr||{o:11,c:21};S.hn={...S.hr};f
 const daily1=(x,k)=>Math.round(BASE_PAY[k]*TR[x.t].w*(1+(x.sp+x.ca+x.ch-105)/210)/10)*10;/* 8時間分の日給 */
 const payMul=r=>{const h=hoursOf(r);return Math.min(h,8)/8+Math.max(0,h-8)/8*1.25};
 const wageF=()=>crewAll().reduce((a,{x,k})=>a+(x.off||x.sick?0:Math.round(daily1(x,k)*payMul(S.hr)/10)*10),0);
-const rentF=()=>sz().rent+Math.min(S.day-1,20)*40;
-const spd=x=>(.7+x.sp*.009)*(x.hp<60?.55+.45*x.hp/60:1);
-const missP=x=>Math.max(0,.16-x.ca*.003)*(x.hp<40?1.6:1);
+const rentF=()=>Math.round((sz().rent+Math.min(S.day-1,20)*40)*locN().r);
+const spd=x=>(.7+x.sp*.009)*(x.hp<60?.55+.45*x.hp/60:1)*bossX();
+const missP=x=>Math.max(0,.16-x.ca*.003)*(N2()?pm('dq'):1)*(x.hp<40?1.6:1);
 const lvCost=x=>x.lv>=10?undefined:Math.round(1500*1.42**(x.lv-1)/100)*100;
 const works=k=>S.staff[k].filter(x=>!x.off&&!x.sick);
 const avgCh=()=>{const a=[...works('cook'),...works('hall')];return a.length?a.reduce((s,x)=>s+x.ch,0)/a.length:0};
 const syncUp=()=>{S.up.cook=S.staff.cook.length;S.up.hall=S.staff.hall.length};
-function candF(k){const c=cands(k);for(const x of c)if(!x.p)x.p=PB[x.t].map(v=>cl(Math.round(v+Math.random()*12-6)));return c}
+function candF(k){const c=cands(k);if(N2()&&S.mio===1&&!c.some(x=>x.mio))c[0]={t:'star',n:'岡本みお',p:[70,74,86,90],mio:1};for(const x of c)if(!x.p)x.p=PB[x.t].map(v=>cl(Math.round(v+Math.random()*12-6)));return c}
 const peek=(c,k)=>{const x=fill({...c,p:[...c.p]});return{x,pay:daily1(x,k)}};
-function hireF(k,ci){const c=candF(k)[ci??Math.floor(Math.random()*3)],{pay}=peek(c,k);if(S.up.cook+S.up.hall>=sz().max||S.money<pay)return false;S.money-=pay;S.d.inv+=pay;S.staff[k].push(fill({d:S.day,n:c.n,t:c.t,p:c.p}));S.cand[k]=null;syncUp();if(F)syncA();goal1();return true}
+function hireF(k,ci){const c=candF(k)[ci??Math.floor(Math.random()*3)],{pay}=peek(c,k);if(S.up.cook+S.up.hall>=sz().max||S.money<pay)return false;S.money-=pay;S.d.inv+=pay;S.staff[k].push(fill({d:S.day,n:c.n,t:c.t,p:c.p}));S.cand[k]=null;if(c.mio)S.mio=2;syncUp();if(F)syncA();goal1();return true}
 function train1(k,i){const x=S.staff[k][i],c=lvCost(x);if(!c||S.money<c)return false;S.money-=c;S.d.inv+=c;x.lv++;x.sp=cl(x.sp+5);x.ca=cl(x.ca+5);x.ch=cl(x.ch+5);x.lo=cl(x.lo+2);x.sa=cl(x.sa+10);return true}
 function swapRole(k,i){const x=S.staff[k].splice(i,1)[0];S.staff[k==='cook'?'hall':'cook'].push(x);syncUp();if(F)syncA()}
 /* 閉店後：成長、健康、満足。働きすぎると体調を崩し、不満がたまると辞める */
@@ -56,7 +56,7 @@ function ordered(g){const o=choose(g);g.s=g.s==='tick'?'walk':'wait';g.at=0;g.o=
 function gone(g,bad){if(g.seat!==undefined){const s=F.s[g.seat];s.g=0;if(!bad)s.d=1;g.al=s.al;g.x=s.x}F.ord=F.ord.filter(o=>o.gid!==g.id||o.by);g.s='leave';g.mad=bad;g.pth=[...route(g,{x:DOOR.x,y:yOf(F.la),al:F.la}),[DOOR.x,F.fb+27],[-24,F.fb+27]]}
 function lost(g){S.d.lost++;rep(-2.4*10/(10+F.s.length));if(g.s!=='queue')pop(g.x,g.y-34,'怒','#ff8d78');fx('lost');if(F.tk===g.id)F.tk=null;if(g.s==='queue'){g.s='leave';g.mad=true;g.pth=[[-24,F.fb+27]]}else gone(g,true)}
 /* 丼を客へ出す */
-function giveF(b,a){const g=guest(b.gid);if(!g||g.s!=='wait'){F.dirt++;return}const p=Math.round(price(b.o[1])*(b.sig?1.2:1)/10)*10,f=g.p/g.m,me=b.man&&!b.miss,z=10/(10+F.s.length);let tip=0;
+function giveF(b,a){const g=guest(b.gid);if(!g||g.s!=='wait'){F.dirt++;return}const p=Math.round(price(b.o[1])*(b.sig?1.2:1)*priceN()/10)*10,f=g.p/g.m,me=b.man&&!b.miss,z=10/(10+F.s.length);let tip=0;
  if(me){S.combo++;S.best=Math.max(S.best,S.combo);tip=Math.round(p*.3*f*tipX()/10)*10}else if(!b.miss)tip=Math.round(p*.16*(a.w?a.w.ch:35)/100*(evd().tip||1)*f/10)*10;
  S.money+=p+tip-FOOD1;S.d.sale+=p+tip;S.d.food+=FOOD1;S.d.n++;S.tot++;rep(z*((b.bad?-1.6:b.miss?0:f>.5?1.2:.45)+(b.miss?0:(b.ca||35)*.004)));if(g.reg!==undefined)met({reg:g.reg,miss:b.miss,man:b.man});if(g.vip){const ok=me&&f>.35;if(ok)S.rp+=3;rep(ok?6:1);fx(ok?'vip':'vipno',0);if(ok)pop(g.x,g.y-44,'レシピ+3','#ffe08a')}
  pop(g.x,g.y-34,'+'+(p+tip),me&&tip?'#ffe08a':'#fff');fx('pay',0,p+tip,me?tip:0);g.s='eat';g.e=7+Math.random()*2;g.hap=f}
@@ -79,7 +79,7 @@ function meDo(k){const a=F.a[0];F.idle=0;if(a.act==='sit'){a.act='';a.st=[]}if(a
 const actF=()=>F&&F.ord.filter(o=>!o.by&&!o.done).sort((a,b)=>a.id-b.id)[0];
 function pickF(r,v){const o=actF();if(!o)return 0;F.idle=0;o.idle=0;if(r!==o.k)return -1;if(o.o[r]!==v){o.miss++;if(S.combo>4)fx('cut',0);S.combo=0;return -1}if(r===2&&F.clean<=0){fx('say','きれいな丼がありません。席を片付けましょう');return -1}
  if(++o.k===3){o.by=-1;F.clean--;const a=F.a[0];if(a.act==='sit'){a.act='';a.st=[]}(a.ck=a.ck||[]).push(o);if(!o.miss&&++S.perf>=5){S.perf=0;S.rp++;fx('rp',0);pop(a.x,a.y-36,'レシピ+1','#ffe08a')}}return 1}
-function meJob(a){if(a.ck?.length){const os=a.ck.splice(0);a.act='cook';a.st=[go1(a,{x:250,y:44,al:-1}),work(.35,()=>{for(const o of os){F.ord=F.ord.filter(q=>q!==o);F.pass.push({gid:o.gid,o:o.o,sig:o.sig,man:1,miss:o.miss,ca:50,r:0})}})];return}
+function meJob(a){if(F.bg){if(a.act!=='sit')a.act='';return}if(a.ck?.length){const os=a.ck.splice(0);a.act='cook';a.st=[go1(a,{x:250,y:44,al:-1}),work(.35,()=>{for(const o of os){F.ord=F.ord.filter(q=>q!==o);F.pass.push({gid:o.gid,o:o.o,sig:o.sig,man:1,miss:o.miss,ca:50,r:0})}})];return}
  const k=a.q.shift();if(k){if(k==='order'&&takeJob(a)||k==='carry'&&carryJob(a)||k==='clear'&&clearJob(a))return;if(k==='clear'&&!S.up.dish&&F.dirt>0){a.act='wash';a.st=[go1(a,RET),...washSteps(a,Math.min(5,F.dirt))]}return}
  if(S.auto){if(a.act==='sit')a.act='';a.n=S.staff[S.auto].length;S.auto==='cook'?cookJob(a):hallJob(a);return}
  if(a.act!=='sit')a.act='';if(F.idle>5&&a.act!=='sit'&&S.up.cook&&S.up.hall){a.act='sit';a.st=[go1(a,CHAIR)]}}
@@ -88,10 +88,10 @@ function runA(a,dt){const v=(a.w?112*spd(a.w):165)*dt/dt;if(!a.st.length){a.role
  if(s.go){if(!s.on){a.pth=route(a,s.go);s.on=1}a.mv=1;if(walk(a,v,dt)){a.al=s.go.al;a.mv=0;a.st.shift()}}
  else{if(S.stop>0&&s.n==='cook')return;s.e=(s.e||0)+dt;a.pr=s.n?s.e/s.t:0;if(s.e>=s.t){a.st.shift();a.pr=0;s.f?.();if(!a.st.length&&a.act!=='sit')a.act=''}}}
 /* ---- 時間を進める ---- */
-function tickF(dt){migrate();if(!F||F.own!==S||F.z!==S.up.seat)build();S.t+=dt;F.ph+=dt;F.idle+=dt;for(const k of['tv','stop'])S[k]=Math.max(0,S[k]-dt);const h=hourNow(),open=h<S.hr.c,seats=F.s.length;S.rush=hourF(h)>1&&open?.2:0;
- for(const[q,m]of[[12,'昼の混雑が始まります'],[18,'晩の混雑が始まります']])if(h>=q&&h-dt/HOUR<q&&open&&S.hr.o<q)fx('say',m);
- if(open){F.next-=dt;if(F.next<=0){const r=sz().dem*(1+.16*S.up.sign)*(.6+S.rep/125)*hourF(h)*(evd().a||1)*(1+avgCh()*.0025+crewAll().filter(({x})=>x.t==='star').length*.05)*(S.tv>0?1.7:1)/(1+.55*ease());F.next=(.6+Math.random()*.8)/r;if(F.g.filter(g=>g.s==='queue').length<6+seats/3){const vip=S.day>1&&Math.random()<.03;arrive(vip?{vip}:{});if(vip)fx('say','食通が来ました。自分で素早く作りましょう')}}
-  if(S.regT&&S.t>=S.regT){const l=RGL.map((_,i)=>i).filter(i=>S.regs[i]<5),r=rnd(l.length?l:[0,1,2,3]);S.regT=0;arrive({reg:r});F.g.unshift(F.g.pop());fx('say',RGL[r].n+'が来ました')}}
+function tickF(dt){migrate();if(!F||F.own!==S||F.z!==S.up.seat)build();S.t+=dt;F.ph+=dt;F.idle+=dt;if(!BG)for(const k of['tv','stop'])S[k]=Math.max(0,S[k]-dt);const h=hourNow(),open=h<S.hr.c,seats=F.s.length;if(!BG)S.rush=hourF(h)>1&&open?.2:0;
+ for(const[q,m]of[[12,'昼の混雑が始まります'],[18,'晩の混雑が始まります']])if(h>=q&&h-dt/HOUR<q&&open&&S.hr.o<q&&!BG)fx('say',m);
+ if(open){F.next-=dt;if(F.next<=0){const r=sz().dem*(1+.16*S.up.sign)*(.6+S.rep/125)*hourF(h)*hourL(h)*demN()*(evd().a||1)*(1+avgCh()*.0025+crewAll().filter(({x})=>x.t==='star').length*.05)*(S.tv>0&&!BG?1.7:1)/(1+.55*ease());F.next=(.6+Math.random()*.8)/r;if(F.g.filter(g=>g.s==='queue').length<6+seats/3){const vip=!BG&&S.day>1&&Math.random()<.03;arrive(vip?{vip}:{});if(vip)fx('say','食通が来ました。自分で素早く作りましょう')}}
+  if(!BG&&S.regT&&S.t>=S.regT){const l=RGL.map((_,i)=>i).filter(i=>S.regs[i]<5),r=rnd(l.length?l:[0,1,2,3]);S.regT=0;arrive({reg:r});F.g.unshift(F.g.pop());fx('say',RGL[r].n+'が来ました')}}
  else for(const g of F.g)if(g.s==='queue'){g.s='leave';g.pth=[[-24,F.fb+27]]}
  /* 客 */
  const qs=F.g.filter(g=>g.s==='queue');qs.forEach((g,i)=>{g.pth=[[Math.min(350,46+i*19),F.fb+27]];walk(g,135,dt);g.p-=dt;if(g.p<=0)lost(g)});
@@ -107,8 +107,8 @@ function tickF(dt){migrate();if(!F||F.own!==S||F.z!==S.up.seat)build();S.t+=dt;F
  if(S.up.dish&&F.dirt>0){F.pd+=dt/MT.dish[S.up.dish];if(F.pd>=1){F.pd=0;F.dirt--;F.clean++}}
  for(const o of F.ord){o.age+=dt;if(!o.by&&o.k)o.idle+=dt}const o1=actF();if(o1&&!o1.k&&!o1.nood&&S.up.noodle&&F.stock>0&&(F.idle<4||!S.up.cook&&S.auto!=='cook')){F.stock--;o1.nood=1;o1.k=1;o1.idle=0}
  for(const a of F.a)runA(a,dt);F.pops=F.pops.filter(p=>(p.l-=dt)>0);
- if(S.ev){if((S.ev.t-=dt)<=0)answer(1)}else if(open&&S.day>2&&(S.evT-=dt)<=0){/* 取材は今までどおり。食中毒の疑いは8日以上あけて、まれに起こす */const r=Math.random();if(r<.5)S.ev={k:'tv',t:14};else if(r<.65&&S.day-(S.foodD||0)>=8){S.foodD=S.day;S.ev={k:'food',t:14}}else S.evT=50+Math.random()*30}
- if(!open){F.over+=dt;if(F.g.every(g=>g.s==='leave')||F.over>25){for(const s of F.s)if(s.d||s.g){s.d=0;s.g=0}F.over=0;const w=wage();close();S.last.note=night();F=null;return}}
+ if(BG);else if(S.ev){if((S.ev.t-=dt)<=0)answer(1)}else if(open&&S.day>2&&(S.evT-=dt)<=0){/* 取材は今までどおり。食中毒の疑いは8日以上あけて、まれに起こす */const r=Math.random();if(r<.5)S.ev={k:'tv',t:14};else if(r<.65&&S.day-(S.foodD||0)>=8){S.foodD=S.day;S.ev={k:'food',t:14}}else S.evT=50+Math.random()*30}
+ if(!open){F.over+=dt;if(F.g.every(g=>g.s==='leave')||F.over>25){for(const s of F.s)if(s.d||s.g){s.d=0;s.g=0}F.over=0;if(N2()){F.done=1;return}close();S.last.note=night();F=null;return}}
  goal1()}
 /*/LF*/
 /* ---- 店内の絵と、スタッフ・営業時間の画面 ---- */
@@ -163,7 +163,7 @@ function render(){if(!F)return;const H=F.fb+48,r=Math.min(2.5,(cv.clientWidth||3
 const ctl=()=>{const b=(k,v,l,on)=>`<button data-${k}="${v}" class="${on?'on':''}" aria-pressed="${!!on}">${l}</button>`;return`<span>速さ</span>${[1,2,3].map(n=>b('fast',n,n+'倍',S.fast===n)).join('')}`+(!FL()?'':S.boss?`<span>店長</span>${[['m','手動'],['cook','厨房'],['hall','ホール']].map(([k,l])=>b('auto',k,l,(S.auto||'m')===k)).join('')}`:'<small>店長になると、自動で働けます</small>')};
 const eh=(t,v,c='')=>`<div class="${c} ${c&&v<35?'lw':''}">${t}<span><i style="width:${v}%"></i></span><b>${Math.round(v)}</b></div>`;
 const hrUI=()=>{const r=S.hn,h=hoursOf(r),p=[r.o<11&&'朝','昼',r.c>17&&'晩'].filter(Boolean).join('・'),late=r.c>22,m=h<=8?'無理のない長さです。健康も満足も少しずつ上がります。':h<=10?'少し長めです。健康がゆっくり下がります。':'働きすぎです。健康も満足も大きく下がります。';return`<div class="hrs">開店<button data-hr="o-1" aria-label="開店を早く">−</button><b>${H12(r.o)}</b><button data-hr="o+1" aria-label="開店を遅く">＋</button></div><div class="hrs">閉店<button data-hr="c-1" aria-label="閉店を早く">−</button><b>${H12(r.c)}</b><button data-hr="c+1" aria-label="閉店を遅く">＋</button></div><p class="pq" style="margin:4px 0">${p}の営業、${h}時間。${m}${late?'22時を過ぎると、さらに疲れます。':''}</p>`};
-const staffUI=y=>{const n=S.up.cook+S.up.hall,z=sz();return`<div class="hirb">${['cook','hall'].map(k=>`<button data-buy="${k}" ${n>=z.max?'disabled':''}>${k==='cook'?'厨房':'ホール'}を雇う</button>`).join('')}</div><p style="font-size:14px;margin:0">${n}／${z.max}人。採用費は日給1日分です。${n>=z.max?S.up.seat<3?'店を広げると、もっと雇えます。':'これ以上は雇えません。':''}</p>${['cook','hall'].map(k=>S.staff[k].map((x,i)=>{if(x.lo===undefined)return'';const c=lvCost(x);return`<div class="st"><div class="hd"><strong>${x.n}</strong><span>${k==='cook'?'厨房':'ホール'}・${TR[x.t].n}　Lv.${x.lv}</span><span>日給${y(daily1(x,k))}</span>${x.sick?'<b style="color:#ff8d78">今日は体調不良で欠勤</b>':x.off?'<b style="color:#ffd9a0">休み</b>':''}</div><div class="pm">${eh('速さ',x.sp)}${eh('丁寧さ',x.ca)}${eh('愛嬌',x.ch)}${eh('お店愛',x.lo)}${eh('健康',x.hp,'hp')}${eh('満足',x.sa,'hp')}</div><div class="bt"><button data-sf="up" data-k="${k}" data-i="${i}" ${!c||S.money<c?'disabled':''}>${c?'育てる '+y(c):'最大'}</button><button data-sf="off" data-k="${k}" data-i="${i}">${x.off?'出勤にする':'休ませる'}</button><button data-sf="role" data-k="${k}" data-i="${i}">${k==='cook'?'ホールへ':'厨房へ'}</button></div></div>`}).join('')).join('')}`};
+const staffUI=y=>{const n=S.up.cook+S.up.hall,z=sz();return`<div class="hirb">${['cook','hall'].map(k=>`<button data-buy="${k}" ${n>=z.max?'disabled':''}>${k==='cook'?'厨房':'ホール'}を雇う</button>`).join('')}</div><p style="font-size:14px;margin:0">${n}／${z.max}人。採用費は日給1日分です。${n>=z.max?S.up.seat<3?'店を広げると、もっと雇えます。':'これ以上は雇えません。':''}</p>${['cook','hall'].map(k=>S.staff[k].map((x,i)=>{if(x.lo===undefined)return'';const c=lvCost(x);return`<div class="st"><div class="hd"><strong>${x.n}</strong><span>${k==='cook'?'厨房':'ホール'}・${TR[x.t].n}　Lv.${x.lv}</span><span>日給${y(daily1(x,k))}</span>${x.sick?'<b style="color:#ff8d78">今日は体調不良で欠勤</b>':x.off?'<b style="color:#ffd9a0">休み</b>':''}</div><div class="pm">${eh('速さ',x.sp)}${eh('丁寧さ',x.ca)}${eh('愛嬌',x.ch)}${eh('お店愛',x.lo)}${eh('健康',x.hp,'hp')}${eh('満足',x.sa,'hp')}</div><div class="bt"><button data-sf="up" data-k="${k}" data-i="${i}" ${!c||S.money<c?'disabled':''}>${c?'育てる '+y(c):'最大'}</button><button data-sf="off" data-k="${k}" data-i="${i}">${x.off?'出勤にする':'休ませる'}</button><button data-sf="role" data-k="${k}" data-i="${i}">${k==='cook'?'ホールへ':'厨房へ'}</button></div>${N2()?NV.staffX(k,i,x):''}</div>`}).join('')).join('')}`};
 function act(d){if(d.hr)setHour(d.hr[0],d.hr[1]==='+'?1:-1);else{const x=S.staff[d.k]?.[+d.i];if(!x)return;if(d.sf==='up')train1(d.k,+d.i);else if(d.sf==='role')swapRole(d.k,+d.i);else{x.off=!x.off;if(F)syncA()}}}
 function hire(y){const k=S.hk;return`<h2>${k==='cook'?'厨房':'ホール'}のバイトを選ぶ</h2><p>採用費は、日給1日分です。</p>${candF(k).map((c,i)=>{const{x,pay}=peek(c,k);return`<div class="hr"><div><b>${c.n}</b>（${TR[c.t].n}）<br>速さ${x.sp}・丁寧さ${x.ca}<br>愛嬌${x.ch}・店への愛${x.lo}</div><button data-hire="${i}" ${S.money<pay?'disabled style="opacity:.45"':''}>${y(pay)}</button></div>`}).join('')}<button data-go="play" style="background:var(--wood)">今はやめる</button>`}
 function info(put){const h=hourNow(),q=F?F.g.filter(g=>g.s==='queue').length:0,inn=F?F.g.filter(g=>['sit','wait','eat','walk','tick'].includes(g.s)).length:0;put('tbar',`<span><b>${part(h)} ${H12(Math.min(Math.floor(h),S.hr.c))}</b>${h>=S.hr.c?'　閉店':''}</span>${S.today?`<span>${evd().n}</span>`:''}<span>店内 ${inn}／${sz().seats}人</span><span>行列 ${q}人</span><span>丼の残り ${F?F.clean:0}</span>`)}

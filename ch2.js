@@ -17,7 +17,7 @@ function begin2(){const b={money:S.money,rep:S.rep,rp:S.rp,up:S.up,rec:S.rec,tot
 const store=i=>S.c.st.find(s=>s.i===i),lot=s=>LOT[s.i],ty=s=>TY[LOT[s.i].ty];
 const near=i=>S.c.st.filter(s=>s.i!==i&&Math.hypot(LOT[s.i].x-LOT[i].x,(LOT[s.i].y-LOT[i].y)*.9)<25).length;
 const crowd=i=>Math.max(.55,1-.12*near(i));
-const say2=(m,t=5)=>{S.c.news=m;S.c.nt=t};
+const say2=m=>fx('say',m);
 const openC=i=>Math.round(TY[LOT[i].ty].c*(1+.45*(S.c.st.length-1))*pm('open')/1000)*1000;
 const unit=s=>(price(0)+40*S.rec.miso+60*S.rec.ton)*(S.sig?1.06:1)*pm('price')*(S.bread?1.04:1)*ty(s).p*(.82+.0028*s.q)*(s.cut>0?.8:1);
 const fixed=s=>ty(s).r+s.staff*3500+(s.i?6000:0);

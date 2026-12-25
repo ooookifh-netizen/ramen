@@ -6,7 +6,7 @@ const DP={dev:{n:'商品開発',d:'力を入れた味の商品が、強くなる
 const PO={save:{n:'節約',r:.06,k:Infinity},keep:{n:'守り',r:.1,k:2},push:{n:'攻め',r:.15,k:1.1}};
 const AI=8e7,CHIEF=4e5,HQ=1e6;
 const WD=[['台北',3e8,1],['バンコク',4e8,3],['シンガポール',6e8,2],['ロンドン',9e8,0],['パリ',12e8,1],['ニューヨーク',18e8,3]].map(a=>({n:a[0],c:a[1],like:a[2]}));
-function begin3(){const b={money:S.money,rep:S.rep,rp:S.rp,up:S.up,rec:S.rec,tot:S.tot,loan:S.loan,leg:S.leg,c:S.c,sig:S.sig,regs:S.regs,best:S.best,log:S.log,seen:S.seen,path:S.path,mio:S.mio,bread:S.bread};S.start3=JSON.stringify(b);const n=Math.max(10,S.c.st.length),t=S.rec.taste*.2;S.ch=3;S.mode='play';reset3();S.red=0;S.money+=1.5e7;
+function begin3(){const b={money:S.money,rep:S.rep,rp:S.rp,up:S.up,rec:S.rec,tot:S.tot,loan:S.loan,leg:S.leg,fast:S.fast,boss:S.boss,c:S.c,sig:S.sig,regs:S.regs,best:S.best,log:S.log,seen:S.seen,path:S.path,mio:S.mio,bread:S.bread};S.start3=JSON.stringify(b);const n=Math.max(10,S.c.st.length),t=S.rec.taste*.2;S.ch=3;S.mode='play';reset3();S.red=0;S.money+=1.5e7;
  S.h={m:1,t:0,reg:RG.map((g,i)=>({n:i===2?n:0,fame:i===2?55:i===1||i===3?12:4,sup:50,rv:g.mk*.56,boost:0,sale:0,share:0,sold:0})),prod:[2+t,S.rec.miso?1.4+t:.8,.8+t,S.rec.ton?1.4+t:.8],pt:{dev:3,ad:3,log:2,hr:2},sc:{dev:45,ad:45,log:45,hr:45},po:'keep',ch:{dev:0,ad:0,log:0,hr:0},ai:0,dev:0,foc:2,q:[],sel:2,ev:null,evT:75,news:'',nt:0,last:null,sales:2.2e7,acc:0,cool:0,clear:false,w:WD.map(()=>0)}}
 const say3=(m,t=6)=>{S.h.news=m;S.h.nt=t},stores3=()=>S.h.reg.reduce((a,g)=>a+g.n,0);
 const open3=i=>{const g=S.h.reg[i],n=g.n+S.h.q.filter(q=>q.i===i).length;return Math.round((3.6e6+RG[i].far*3e5)*(n?1:1.6)*(1+.012*stores3())*pm('op3')/1e5)*1e5};

@@ -23,6 +23,7 @@ h1,h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1.15;
 </style>
 <header id="hud"><div>所持金<b id="money"></b></div><div>評判<b id="rep"></b></div><div>レシピ<b id="rp"></b></div><div><b id="day" style="margin:0"></b></div><button id="pause">一時停止</button></header>
 <div id="clock"><i></i></div>
+<button id="upd" data-up="1" hidden></button>
 <div id="ctl"></div>
 <style>
 main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr)}
@@ -180,6 +181,7 @@ function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Ma
 <script src="ch3.js"></script>
 <script src="daily.js"></script>
 <script src="floor.js"></script>
+<script src="update.js"></script>
 <script>{
 const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
 const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];
@@ -197,7 +199,7 @@ const shopping=()=>tab==='s'&&!S.ch&&!BASE&&innerWidth<900;
 let tab='k',paused=false,news='',newsT=0,seatFor=null;
 fx=(k,a,b,t)=>{SND.play({clean:'clean',say:'news',pay:t?'pay':'auto',rp:'up',vip:'up',vipno:'tap',cut:'lost',lost:'lost',angry:'lost'}[k],Math.min(12,S.combo||0));if(k==='say'){news=a;newsT=3.5;return}if(FL())return;const m={pay:'+'+b+(t?'（チップ'+t+'）':''),rp:'レシピ +1',vip:'食通が大満足！ レシピ +3',vipno:'食通は普通の顔だ',cut:'コンボが途切れた',lost:'列の客が帰った',angry:'怒って帰った'}[k];
  const e=document.createElement('b');e.textContent=m;const w=$('scene').clientWidth,r=k==='lost'?{x:20,y:250}:{x:Math.min(w-150,Math.max(8,w/2+(a-2.5)*Math.min(640,w-32)/6-36)),y:k==='rp'?150:120};e.style.left=r.x+'px';e.style.top=r.y+'px';if(k==='lost'||k==='angry')e.style.color='#ffb3a3';$('fx').append(e);setTimeout(()=>e.remove(),1200)};
-function draw(){document.body.classList.toggle('ch2',S.ch===2);document.body.classList.toggle('ch3',S.ch===3);document.body.classList.toggle('help',!!BASE);document.body.classList.toggle('fl',FL());if(FL())migrate();put('ctl',FV.ctl());
+function draw(){document.body.classList.toggle('ch2',S.ch===2);document.body.classList.toggle('ch3',S.ch===3);document.body.classList.toggle('help',!!BASE);document.body.classList.toggle('fl',FL());if(FL())migrate();put('ctl',FV.ctl());$('upd').hidden=!UP.has();put('upd',UP.label());
  $('money').textContent=yen(S.money);$('money').className=S.money<0?'neg':'';$('rep').textContent=Math.round(S.rep);$('rp').textContent=S.rp;$('day').textContent=S.day+'日目';$('clock').firstChild.style.width=Math.min(100,S.t/(FL()?hoursOf(S.hr)*HOUR:DAY)*100)+'%';
  if(S.ch>1){(S.ch===3?C3:C2).draw();$('pause').textContent=paused?'再開':'一時停止';return modal()}
  if(BASE){$('day').textContent='残り'+Math.ceil(S.help)+'秒';$('clock').firstChild.style.width=S.help/(S.hm||30)*100+'%'}
@@ -229,8 +231,8 @@ function draw(){document.body.classList.toggle('ch2',S.ch===2);document.body.cla
  $('pause').textContent=paused?'再開':'一時停止';const tb=document.querySelector('#tabs [data-tab=k]');tb.textContent=shopping()?'厨房に戻る（停止中）':'厨房';modal()}
 const warn=()=>S.red?`<p class="warn">所持金がマイナスです。あと${3-S.red}日続くと倒産します。</p>`:'';
 function modal(){const m=S.mode;let h='';const L=S.last;
- if(m==='title')h=`${bowl([1,0,1])}<h1>深夜のラーメン屋</h1><p>客が座ったら注文をとり、<b>麺→スープ→具</b>の順に選んで、運んで、片付ける。ボタンを押すと、あなたが店内を歩いて動きます。間違えずに続けると、チップが増えます。稼いだお金で機械とバイトを入れ、店を自動化しましょう。</p><p><b>最初の目標は「店長になる」こと。</b>厨房バイト・ホールバイト・券売機・食洗機がそろえば達成です。そのあと、30席の大型店を目指しましょう。</p><p>毎日、家賃と人件費がかかります。<b>所持金マイナスで3日続けて閉店すると倒産です。</b></p><button data-go="play">店を開ける</button>${DY.btn}${SND.ui()}`;
- else if(m==='play'){if(paused)h='<h2>一時停止中</h2><button data-go="play">再開する</button>'+DY.btn+SND.ui()}
+ if(m==='title')h=`${bowl([1,0,1])}<h1>深夜のラーメン屋</h1><p>客が座ったら注文をとり、<b>麺→スープ→具</b>の順に選んで、運んで、片付ける。ボタンを押すと、あなたが店内を歩いて動きます。間違えずに続けると、チップが増えます。稼いだお金で機械とバイトを入れ、店を自動化しましょう。</p><p><b>最初の目標は「店長になる」こと。</b>厨房バイト・ホールバイト・券売機・食洗機がそろえば達成です。そのあと、30席の大型店を目指しましょう。</p><p>毎日、家賃と人件費がかかります。<b>所持金マイナスで3日続けて閉店すると倒産です。</b></p><button data-go="play">店を開ける</button>${DY.btn}${SND.ui()}${UP.ui()}`;
+ else if(m==='play'){if(paused)h='<h2>一時停止中</h2><button data-go="play">再開する</button>'+DY.btn+SND.ui()+UP.ui()}
  else if(m==='boss')h=`<h1>店長になった！</h1><p>4つの自動化がそろいました。画面上の「店長」で厨房かホールを選ぶと、あなたも自動で働きます。「手動」で手を休めると、椅子に座って見守ります。忙しいときは、いつでも手伝えます。</p><p><b>次の目標は、店を30席の大型店に広げ、2号店の開店資金${yen(FUND)}をためること。</b>借りたお金は数えません。</p><button data-go="play">店に戻る</button>`;
  else if(m==='clear')h=`<h1>1章クリア</h1><p>2号店の開店資金が${yen(FUND)}たまりました。このお金を持って、街へ店を広げましょう。</p><button data-go="ch2">2章へ進む</button><button data-go="play">この店を続ける</button><button data-card="1" style="background:#c9822c">結果カードを作る</button>`;
  else if(m==='ledger')h=`<h2>${L.day}日目の決算</h2><dl><dt>売った数</dt><dd>${L.n}杯</dd><dt>帰った客</dt><dd>${L.lost}人</dd><dt>売上</dt><dd>${yen(L.sale)}</dd><dt>食材費</dt><dd>${yen(-L.food)}</dd><dt>人件費</dt><dd>${yen(-L.w)}</dd><dt>家賃</dt><dd>${yen(-L.r)}</dd>${L.it?`<dt>融資の利息</dt><dd>${yen(-L.it)}</dd>`:''}<dt><b>利益</b></dt><dd>${yen(L.pr)}</dd></dl>${warn()}${(L.note||[]).map(t=>`<p class="warn">${t}</p>`).join('')}<p style="margin:10px 0 0"><b>明日の営業時間</b></p>${FV.hrUI()}<button data-go="play">次の日へ</button>`;
@@ -274,6 +276,7 @@ function go(e,el){const d=el.dataset,pre={money:S.money,rp:S.rp,dirty:S.seats.fi
  else if(d.mk){sg.n=$('signame').value;if(makeSig(sg.o,sg.n))save();else $('signame').focus()}
  else if(d.card){if(d.card==='text')copyCard(el);else{S.back=S.mode;S.mode='card'}}
  else if(d.seat){const i=+d.seat;order(1,i)||serve(i,1)||clean(i,1)}
+ else if(d.up)UP.click(save);
  else if(d.fast){S.fast=+d.fast;save()}
  else if(d.auto){S.auto=d.auto==='m'?'':d.auto;if(F)F.idle=0;save()}
  else if(d.hr||d.sf){FV.act(d);wait=0;save()}

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>深夜のラーメン屋</title>
+<meta name="claude:search" content="夜の屋台街でラーメン屋を営むブラウザゲーム。注文どおりに麺・スープ・具を選んで出し、稼いだお金で券売機や製麺機、バイトを入れて店を自動化していく。赤字が続くと倒産する。2章では街の地図に店を出し、店長を置いて10店舗のチェーンを目指す。毎日のお題で3分間の売上を競うこともできる。3章では本社の社長として予算を配り、全国8地方でシェア1位を狙う。融資も使える。経営シミュレーション、放置系、クリッカー、レストランゲーム。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--night:#2b1322;--deep:#1c0b17;--wood:#6b3420;--wood2:#8d4a2b;--red:#d93a26;--glow:#ffc46b;--cream:#fff0d6;--ink:#35160f;--ok:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--deep);color:var(--cream);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",Meiryo,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+h1,h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1.15;margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#hud{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px 16px;background:var(--deep);max-width:1240px;margin:auto}
+#hud div{font-size:13px;white-space:nowrap}#hud b{font-size:19px;font-weight:900;margin-left:5px;font-variant-numeric:tabular-nums}
+#hud .neg{color:#ff8d78}#hud button{margin-left:auto;background:var(--wood);border-radius:22px;min-height:44px;padding:0 16px;font-weight:700}
+#clock{height:6px;background:#47213a}#clock i{display:block;height:100%;width:0;background:var(--glow)}
+@media(max-width:600px){#hud{gap:0 10px;padding:4px 10px}#hud div{font-size:12px}#hud b{font-size:15px;margin-left:3px}#hud button{padding:0 10px;font-size:13px}}
+</style>
+<header id="hud"><div>所持金<b id="money"></b></div><div>評判<b id="rep"></b></div><div>レシピ<b id="rp"></b></div><div><b id="day" style="margin:0"></b></div><button id="pause">一時停止</button></header>
+<div id="clock"><i></i></div>
+<style>
+main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr)}
+#scene{position:relative;background:var(--night);overflow:hidden}
+#sky{position:absolute;inset:0;width:100%;height:100%}
+#noren{position:relative;display:flex;justify-content:center;margin:26px 10px 0;border-top:12px solid var(--wood2)}
+#noren span{flex:1;max-width:120px;background:var(--red);font:30px/54px "Dela Gothic One";text-align:center;border-right:2px solid #a32517;border-radius:0 0 5px 5px;transform-origin:top;animation:sway 4s ease-in-out infinite alternate}
+#noren span:nth-child(even){animation-delay:-2s}
+@keyframes sway{from{transform:skewX(-1.5deg)}to{transform:skewX(1.5deg)}}
+.lan{position:absolute;top:22px;width:34px;height:48px;border-radius:45%;background:radial-gradient(#ffe2a0,#f0643a 65%,#c02f1c);box-shadow:0 0 50px 16px #ff8a3b66;z-index:2}
+#inside{position:relative;margin:0 10px;background:linear-gradient(#a65a2c,#e09a4b);padding:6px 6px 0}
+#seats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:640px;margin:auto}
+.seat{position:relative;background:none;padding:0;height:138px;display:block;width:100%}
+.seat>svg{position:absolute;left:0;width:100%}.seat .man{bottom:22px;height:84px}.seat .dish{bottom:4px;height:38px;z-index:2}
+.seat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:32px;background:var(--wood);border-top:5px solid var(--wood2);z-index:1}
+.seat .tag{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:3;background:var(--cream);color:var(--ink);border-radius:9px;font-size:13px;font-weight:900;line-height:1.2;padding:4px 6px;white-space:nowrap}
+.seat.act .tag{background:var(--red);color:#fff;animation:pop .7s infinite alternate}
+@keyframes pop{to{transform:translateX(-50%) translateY(-3px)}}
+.bar{position:absolute;left:14%;right:14%;top:30px;height:5px;border-radius:3px;background:#0005;z-index:3}.bar i{display:block;height:100%;border-radius:3px;background:#fff0d6}
+#street{position:relative;height:98px;display:flex;align-items:end;padding:0 12px;gap:2px;background:linear-gradient(#4a2338,#351628)}
+#street .cu{background:none;padding:0;width:44px;height:74px;flex:none;position:relative}#street svg{width:100%;height:66px;position:absolute;bottom:0;left:0}#street .bar{top:2px}
+#street p{margin:auto 0 auto 8px;font-size:14px}
+#crew{display:flex;flex-wrap:wrap;gap:2px 8px;padding:3px 10px;background:#5a2b1a;font-size:13px;font-weight:700;position:relative}#crew:empty{display:none}#crew span{display:flex;align-items:center;gap:5px}#crew svg{width:26px;height:30px}#crew .go svg{animation:bob .45s infinite alternate}#crew small{font-size:13px;color:#ffd9a0}@keyframes bob{to{transform:translateY(-3px)}}
+.bar.ck{top:auto;bottom:40px;height:8px}.bar.ck i{background:var(--glow)}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:5}#fx b{position:absolute;font-size:18px;font-weight:900;text-shadow:0 2px 0 #35160f;animation:rise 1.2s forwards;white-space:nowrap}
+@keyframes rise{to{transform:translateY(-46px);opacity:0}}
+#news{position:absolute;top:0;left:0;right:0;z-index:6;background:var(--cream);color:var(--ink);padding:10px 14px;font-weight:700;font-size:15px}
+#news div{display:flex;gap:8px;margin-top:6px}#news button{flex:1;min-height:44px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;font-size:14px;padding:4px 8px}#news button+button{background:var(--wood)}
+</style>
+<main><div id="left"><div id="flow"></div><section id="scene" aria-label="店のようす">
+<svg id="sky" viewBox="0 0 800 340" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><circle cx="690" cy="42" r="24" fill="#ffe9bd"/><path d="M0 130V60h70v-25h60v45h80V30h70v60h90V45h80v40h70V25h60v60h80V50h70v35h70v255H0z" fill="#421d33"/><g fill="#ffb75e"><path d="M20 75h12v14H20zM90 50h12v14H90zM230 50h12v14h-12zM250 74h12v14h-12zM400 62h12v14h-12zM530 45h12v14h-12zM550 70h12v14h-12zM680 90h12v14h-12z"/></g></svg>
+<i class="lan" style="left:4px"></i><i class="lan" style="right:4px"></i>
+<div id="roof" aria-hidden="true"><b>深夜のラーメン屋</b></div>
+<div id="noren" aria-hidden="true"><span>ら</span><span>ー</span><span>め</span><span>ん</span></div>
+<div id="inside"><div id="shelf"></div><div id="seats"></div></div><div id="crew"></div><div id="street"></div><div id="fx" aria-hidden="true"></div><div id="news" role="status" hidden></div></section>
+<style>
+#flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 10px;background:var(--wood)}
+#flow button{background:#4a2114;border-radius:10px;min-height:56px;padding:4px 2px;font-size:13px;font-weight:700;line-height:1.3}
+#flow b{display:block;font-size:18px;font-weight:900}#flow .jam{background:var(--red)}#flow [disabled]{cursor:default}
+#tabs{display:grid;grid-template-columns:1fr 1fr}#tabs button{min-height:46px;background:#3a1a2e;font-weight:900}#tabs .on{background:var(--cream);color:var(--ink)}
+#kitchen{background:var(--cream);color:var(--ink);padding:10px 12px 14px}
+#ticket{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;min-height:78px}#ticket svg{width:92px;height:70px}
+#ticket ol{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 0;padding:0}#ticket li{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:2px 9px;font-weight:900;font-size:18px}#ticket li.done{background:var(--ink);color:var(--ok);opacity:.55}
+#ticket p{margin:0;font-size:14px}
+#picks{display:grid;gap:7px;margin-top:8px}#picks div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#picks button{min-height:58px;border-radius:12px;font-weight:900;font-size:13px;line-height:1.2;white-space:nowrap;letter-spacing:-.04em;color:var(--ink);background:#f7cf8c;border-bottom:4px solid #cf9549;padding:4px 2px}#picks button:active{transform:translateY(3px);border-bottom-width:1px}
+#picks button i{display:block;width:26px;height:14px;border-radius:7px;margin:0 auto 4px;border:2px solid var(--ink)}#picks .off{opacity:.38}#picks .bad{background:#ff8d78}
+</style>
+<div id="tabs"><button data-tab="k" class="on">厨房</button><button data-tab="s">強化する</button></div>
+<section id="kitchen"><div id="ticket"></div><div id="picks"></div></section></div>
+<style>
+#shop{background:#3a1a2e;padding:14px 12px 24px}#shop h2{font-size:21px;margin:4px 0 8px}#shop h2+p{margin:0 0 10px;font-size:14px}
+.up{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:9px 0;border-bottom:1px solid #6b3b55}
+.up strong{font-weight:900}.up small{font-size:13px;color:#eccfb8;display:block}.up button{background:var(--glow);color:var(--ink);border-radius:12px;min-width:104px;min-height:48px;font-weight:900;padding:4px 10px}.up button:disabled{background:#5c3650;color:#dcbccb;cursor:default}
+#goal{background:var(--red);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:700;font-size:15px}
+.ln{display:grid;grid-template-columns:1fr 1fr;gap:7px}.ln button{background:var(--glow);color:var(--ink);border-radius:12px;min-height:46px;font-weight:900;font-size:14px;padding:4px}.ln button:disabled{background:#5c3650;color:#dcbccb;cursor:default}
+.sg{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:center}.sg .row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px}.sg button{min-height:44px;border-radius:10px;background:#5c3650;font-size:13px;font-weight:700;padding:4px 9px}.sg .on{background:var(--cream);color:var(--ink)}
+.nm{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}.nm input{flex:1 1 150px;min-height:46px;border-radius:12px;border:0;background:var(--cream);color:var(--ink);font:700 16px "Zen Maru Gothic",sans-serif;padding:0 12px}.nm button{min-height:46px;border-radius:12px;background:var(--glow);color:var(--ink);font-weight:900;font-size:14px;padding:4px 12px}.nm button:disabled{background:#5c3650;color:#dcbccb}
+.rg1{border-bottom:1px solid #6b3b55;padding:8px 0;font-size:15px}.rg1 small{display:block;font-size:13px;color:#ffd9a0}.rg1 p{margin:3px 0;font-size:14px}
+#card .hr{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border-top:1px solid #dbb988;padding:9px 0;font-size:14px}#card .hr button{width:auto;min-width:84px;min-height:46px;font-size:15px;margin:0}#card img{width:100%;border-radius:10px;display:block;background:#2b1322;aspect-ratio:1200/630}
+#street .cu em,.seat .tag.rn{white-space:nowrap}#street .cu em{position:absolute;top:-14px;left:0;font:700 13px/1 "Zen Maru Gothic",sans-serif;color:#ffd9a0}
+#card .tk{min-height:170px;display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;margin-bottom:6px}#card .tk.nar{grid-template-columns:1fr}#card .tk p{font-size:18px;line-height:1.7;margin:0;font-weight:700}#card .nar p{text-align:center;color:#7a3b20}#card .fc{text-align:center;font-size:14px}#card .fc svg{width:88px;height:120px}#card .sk{background:none!important;color:#7a3b20;font-size:14px;min-height:44px;text-decoration:underline;margin-top:2px}#card .fin{margin:0 0 8px;text-align:center;color:var(--red);font-weight:900}#card .way{background:var(--red)!important;padding:12px}#card .way small{display:block;font-size:14px;font-weight:700}
+#card .sn{display:grid;grid-template-columns:1fr 1fr;gap:8px}#card .sn button{background:#f7cf8c;color:var(--ink);font-size:15px;min-height:46px}#card .sn button[aria-pressed=false]{background:#d9c7ab;color:#5a4637}
+#reset{background:none;text-decoration:underline;min-height:44px;margin-top:12px;font-size:14px;padding:0}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1fr) 380px}#tabs{display:none}#kitchen,#shop{display:block!important}}
+#veil{position:fixed;inset:0;background:#1c0b17d9;display:grid;place-items:center;padding:16px;z-index:20;overflow:auto}
+#card{background:var(--cream);color:var(--ink);border-radius:16px;padding:22px;width:100%;max-width:430px}#card h1{font-size:34px;color:var(--red)}#card h2{font-size:25px}
+#card dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:12px 0}#card dd{margin:0;text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+#card button{width:100%;min-height:52px;border-radius:12px;background:var(--red);color:#fff;font-weight:900;font-size:17px;margin-top:8px}#card button+button{background:var(--wood)}#card svg{width:150px;display:block;margin:0 auto}
+#card .warn{background:var(--ink);color:var(--ok);padding:8px 12px;border-radius:10px;font-weight:700}
+</style>
+<aside id="shop"><div id="goal"></div><h2>設備と人手</h2><div id="ups"></div><div id="loan"></div><h2 style="margin-top:20px">味の研究</h2><p>レシピは、間違えずに自分で5杯作るごとに1つ、食通を満足させても手に入ります。</p><div id="recs"></div><div id="sigb"></div><div id="regb"></div><button id="reset">最初からやり直す</button></aside></main>
+<div id="veil"><div id="card" role="dialog" aria-modal="true"></div></div>
+<script>
+/*L*/
+const N=['細麺','太麺'],SP=['醤油','塩','味噌','豚骨'],T=['チャーシュー','味玉','ねぎ','のり'];
+const DAY=60,FOOD=250;
+const U={
+ cook:{n:'厨房バイト',c:[8000,20000,40000,75000],d:'ラーメンを自動で作る。作りかけも2秒後に引き継ぐ',w:1000},
+ hall:{n:'ホールバイト',c:[13000,26000,45000,80000],d:'できた丼を自動で運ぶ',w:800},
+ noodle:{n:'製麺機',c:[9000,20000,42000,75000],d:'麺が自動で入り、厨房バイトも速くなる'},
+ ticket:{n:'券売機',c:[12000,24000,45000,80000],d:'注文を自動で受ける'},
+ dish:{n:'食洗機',c:[11000,22000,45000,80000],d:'食べ終わった席を自動で片付ける'},
+ seat:{n:'席を増やす',c:[5000,12000,25000],d:'同時に座れる客が1人増える'},
+ sign:{n:'看板',c:[4000,10000,22000,45000],d:'来る客が増える'}};
+const R={taste:{n:'看板の味を磨く',c:[3,5,8,12,16],d:'1杯の値段が10%上がる'},miso:{n:'味噌ラーメン',c:[4],d:'新メニュー。値段は100円高い'},ton:{n:'豚骨ラーメン',c:[8],d:'新メニュー。値段は200円高い'}};
+const AT={ticket:[0,5,3,2,1.2],hall:[0,4,2.5,1.5,.9],dish:[0,6,3.5,2,1.2]};
+const fresh=()=>({v:1,money:3000,rep:50,rp:0,day:1,t:0,red:0,loan:0,leg:0,path:null,seen:{},mio:0,bread:0,staff:{cook:[],hall:[]},cand:{},combo:0,best:0,regs:[0,0,0,0],regT:0,today:null,sig:null,log:{},up:{ticket:0,noodle:0,cook:0,hall:0,dish:0,seat:0,sign:0},rec:{taste:0,miso:0,ton:0},q:[],seats:Array.from({length:6},()=>({s:'empty'})),id:1,next:1,acc:{ticket:0,hall:0,dish:0},perf:0,hands:0,d:{sale:0,food:0,n:0,lost:0,inv:0},tot:0,rush:0,tv:0,stop:0,ev:null,evT:45,clear:false,mode:'title',at:Date.now()});
+let S=fresh(),fx=()=>{};
+const seatsN=()=>3+S.up.seat,soups=()=>[0,1].concat(S.rec.miso?2:[],S.rec.ton?3:[]);
+const price=s=>Math.round((800+[0,0,100,200][s])*(1+.1*S.rec.taste)*(1+.15*(S.leg||0))/10)*10;
+/* バイトの成長：雇ってから1日ごとに速さも日給も3%ずつ上がる（20日で上限60%）。人ごとに雇った日を記録 */
+const GROW=.03,GMAX=20;
+const crewOf=k=>{const a=S.staff[k];while(a.length<S.up[k])a.push({d:S.day,n:rnd(BN),t:'norm'});return a.map((x,i)=>{if(typeof x==='number')x=a[i]={d:x,n:rnd(BN),t:'norm'};const g=1+GROW*Math.min(GMAX,Math.max(0,S.day-x.d))*(TR[x.t].grow||1);return{...x,sp:g*TR[x.t].sp,pay:g*TR[x.t].w}})};
+const skill=k=>{const a=crewOf(k);return a.length?a.reduce((x,y)=>x+y.sp,0)/a.length:1};
+const wageOf=k=>Math.round(crewOf(k).reduce((x,y)=>x+y.pay,0)*U[k].w/10)*10;
+const wage=()=>wageOf('cook')+wageOf('hall'),rent=()=>1000+500*S.up.seat+Math.min(S.day-1,20)*50;
+const cookT=()=>(7-S.up.noodle*1.1)/skill('cook');
+const autoT=k=>AT[k][S.up[k]]/(k==='hall'?skill('hall'):1);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const rep=n=>S.rep=Math.max(0,Math.min(100,S.rep+n));
+/* 序盤の余裕：1日目が最もゆるく、7日目に通常へ。助っ人(help)中は対象外 */
+const ease=()=>S.help?0:Math.max(0,1-(S.day-1)/6);
+const every=()=>6*(1+.7*ease())/(1+.35*S.up.sign)/(.6+S.rep/125)/popular()/(evd().a||1)*(S.rush>0?.42:1)*(S.tv>0?.5:1);
+const act=()=>S.seats.filter(x=>x.s==='wait'&&!x.auto).sort((a,b)=>a.no-b.no)[0];
+function order(man,at){const i=at??S.seats.reduce((b,x,k)=>x.s==='sit'&&(b<0||x.no<S.seats[b].no)?k:b,-1),c=S.seats[i];if(!c||c.s!=='sit')return false;const o=c.oo||choose(c),pm=40*(1+.6*ease())*(evd().p||1)*(c.reg!==undefined?1.5:1);S.seats[i]={s:'wait',id:c.id,vip:c.vip,reg:c.reg,no:S.id++,p:pm,m:pm,sig:o[3]==='sig',o:o.slice(0,3),k:S.up.noodle?1:0,miss:0,auto:false,c:0};if(man)S.hands++;return true}
+function pick(r,v){const x=act();if(!x)return 0;S.hands++;x.idle=0;if(r!==x.k)return -1;if(x.o[r]!==v){x.miss++;if(S.combo>4)fx('cut',S.seats.indexOf(x));S.combo=0;return -1}if(++x.k===3){x.s='ready';x.man=1;if(!x.miss&&++S.perf>=5){S.perf=0;S.rp++;fx('rp',S.seats.indexOf(x))}}return 1}
+function serve(i,man){const x=S.seats[i];if(!x||x.s!=='ready')return false;const p=Math.round(price(x.o[1])*(x.sig?1.2:1)/10)*10,f=x.p/x.m;let tip=0;if(x.man&&!x.miss){S.combo++;S.best=Math.max(S.best,S.combo);tip=Math.round(p*.3*f*tipX()/10)*10}S.money+=p+tip-(S.daily?0:FOOD);S.d.sale+=p+tip;S.d.food+=FOOD;S.d.n++;S.tot++;rep((x.bad?-1.5:x.miss?0:f>.5?1.2:.5)+(x.miss?0:crewAvg('hall','kind')+(x.man?0:crewAvg('cook','kind'))));if(x.reg!==undefined)met(x);if(x.vip){const good=x.man&&!x.miss&&f>.4;S.rp+=good?3:0;rep(good?6:1);fx(good?'vip':'vipno',i)}fx('pay',i,p+tip,tip);x.s='eat';x.e=5;if(man)S.hands++;return true}
+function clean(i,man){if(S.seats[i]?.s!=='dirty')return false;S.seats[i]={s:'empty'};if(man)S.hands++;return true}
+const find=s=>S.seats.findIndex(x=>x.s===s);
+function buy(k,ci){const r=k in R,o=(r?R:U)[k],l=(r?S.rec:S.up)[k],c=o.c[l];if(c===undefined||(r?S.rp:S.money)<c)return false;if(r){S.rp-=c;S.rec[k]++}else{S.money-=c;S.up[k]++;S.d.inv+=c;if(S.staff[k]){const c=cands(k)[ci??Math.floor(Math.random()*3)];S.staff[k].push({d:S.day,...c});S.cand[k]=null}goal1()}return true}
+function answer(a){const e=S.ev;if(!e)return;S.ev=null;S.evT=50+Math.random()*30;if(e.k==='tv'){if(a===0){S.tv=25;fx('say','取材が来た。25秒間、客が押し寄せます')}else{rep(3);fx('say','常連が「落ち着く店だ」と喜びました')}}
+ else if(a===0){const c=Math.round(Math.max(1500,S.d.sale*.2)/100)*100;S.money-=c;S.d.food+=c;S.stop=5;rep(2);fx('say','食材を入れ替えました（'+c.toLocaleString()+'円）')}else if(Math.random()<.5){rep(-20);fx('say','腹痛の客が出て、評判が大きく落ちました')}else fx('say','何事もなく済みました')}
+/* 1章の目標：①4つの自動化がそろうと店長 ②2号店の資金（借入分は除く）がたまるとクリア */
+const FUND=100000,AUTO4=['cook','hall','ticket','dish'],own1=()=>S.money-(S.loan||0);
+function goal1(){if(S.help||S.ch)return;if(!S.boss&&AUTO4.every(k=>S.up[k])){S.boss=true;S.mode='boss'}else if(S.boss&&!S.clear&&S.mode==='play'&&own1()>=FUND){S.clear=true;S.log.a=S.day;S.mode='clear'}}
+function sit(){for(let i=0;i<seatsN()&&S.q.length;i++)if(S.seats[i].s==='empty'){const c=S.q.shift(),m=32*(1+.6*ease())*(evd().p||1)*(c.reg!==undefined?1.5:1);S.seats[i]={s:'sit',id:c.id,vip:c.vip,reg:c.reg,oo:c.oo,no:S.id++,p:m,m}}}
+function tick(dt){S.t+=dt;for(const k of['rush','tv','stop'])S[k]=Math.max(0,S[k]-dt);
+ if(S.daily)DY.feed();
+ if(!S.daily&&S.t>=22&&S.t-dt<22){S.rush=14;fx('say','ラッシュ！ 客が一気に来ます')}
+ S.next-=dt;if(!S.daily&&S.next<=0){S.next=every()*(.7+Math.random()*.6);if(S.q.length<7){const vip=S.day>1&&Math.random()<.04;const m=32*(1+.6*ease())*(evd().p||1);S.q.push({id:S.id++,p:m,m,vip});if(vip)fx('say','食通が並んでいます。自分で素早く作りましょう')}}
+ for(const c of S.q)c.p-=dt;const g=S.q.filter(c=>c.p<=0).length;if(g){S.q=S.q.filter(c=>c.p>0);S.d.lost+=g;rep(-2*g);fx('lost')}
+ regular();sit();
+ const run=(k,job)=>{const l=S.up[k];if(!l)return;const T=autoT(k);S.acc[k]=Math.min(S.acc[k]+dt,T);if(S.acc[k]>=T&&job())S.acc[k]=0};
+ run('ticket',()=>order());run('hall',()=>serve(find('ready')));run('dish',()=>clean(find('dirty')));
+ let busy=S.seats.filter(x=>x.s==='wait'&&x.auto).length;
+ S.seats.filter(x=>x.s==='wait'&&!x.auto&&!x.vip&&x.reg===undefined&&(x.k<=(S.up.noodle?1:0)&&!x.miss||x.idle>2)).sort((a,b)=>a.no-b.no).forEach(x=>{if(busy<S.up.cook){x.auto=true;x.c=Math.max(0,x.k-(S.up.noodle?1:0))/3;busy++}});
+ S.seats.forEach((x,i)=>{if(x.s==='sit'||x.s==='wait'||x.s==='ready'){x.p-=dt;x.idle=(x.idle||0)+dt;if(x.auto&&x.s==='wait'&&!S.stop){x.c+=dt/cookT();if(x.c>=1){x.k=3;x.s='ready';if(Math.random()<crewAvg('cook','err')){x.miss++;x.bad=1}}}
+  if((x.vip||x.reg!==undefined)&&x.s==='wait'&&!x.auto&&x.p<x.m*(x.vip?.4:.7)&&busy<S.up.cook&&(x.k<2||x.idle>2)){x.auto=true;busy++}
+  if(x.p<=0){S.seats[i]={s:'empty'};S.d.lost++;rep(-3);S.combo=0;fx('angry',i)}}else if(x.s==='eat'&&(x.e-=dt)<=0)x.s='dirty'});
+ if(S.ev){if((S.ev.t-=dt)<=0)answer(1)}else if(S.day>2&&(S.evT-=dt)<=0)S.ev={k:rnd(['tv','food']),t:14};
+ if(!S.daily&&S.t>=DAY)close();else goal1()}
+function close(){const w=wage(),r=rent(),it=interest(),pr=S.d.sale-S.d.food-w-r-it;S.money-=w+r+it;S.red=S.money<0?S.red+1:0;
+ 
+ S.last={...S.d,w,r,it,pr,day:S.day};S.day++;S.t=0;S.hands=0;S.d={sale:0,food:0,n:0,lost:0,inv:0};S.mode=S.red>=3?'bust':'ledger';newDay()}
+function away(sec){const u=S.up;if(!(u.ticket&&u.cook&&u.hall&&u.dish))return 0;const h=Math.min(sec,28800),cyc=AT.ticket[u.ticket]+cookT()+autoT('hall')+5+AT.dish[u.dish];
+ const rate=Math.min(1/(6/(1+.35*u.sign)/(.6+S.rep/125)),u.cook/cookT(),1/AT.ticket[u.ticket],1/autoT('hall'),1/AT.dish[u.dish],seatsN()/cyc);
+ return Math.max(0,Math.round((rate*(price(0)-FOOD)-(wage()+rent()+interest())/DAY)*h*.05/10)*10)}
+/* 融資：1〜3章共通。額は評判と利益で決まり、利息は決算ごと */
+const man=n=>Math.max(0,Math.floor(n/10000)*10000);
+function credit(){if(S.ch===3){const h=S.h;return{rep:h.reg.filter(g=>g.n).reduce((a,g,_,z)=>a+g.fame/z.length,0),lim:base=>1e7+Math.max(0,h.last?.sum||0)*5+h.reg.reduce((a,g)=>a+g.n,0)*3e5}}
+ if(S.ch===2){const c=S.c;return{rep:c.st.reduce((a,s)=>a+s.rep,0)/c.st.length,lim:()=>8e4+Math.max(0,c.last?.sum||0)*4}}
+ return{rep:S.rep,lim:()=>1e4+Math.max(0,S.last?.pr||0)*3}}
+const loanMax=()=>{const c=credit();return man(c.lim()*(.5+c.rep/100))};
+const rate=()=>Math.round((3-credit().rep*.015)*10)/1000;
+const interest=()=>Math.round((S.loan||0)*rate());
+function borrow(part){const room=loanMax()-(S.loan||0),a=part===1?man(room):Math.min(man(room),Math.max(10000,man(room*part)));if(a<=0)return false;S.loan=(S.loan||0)+a;S.money+=a;return true}
+function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Math.ceil(l*part)));if(a<=0||S.money<a)return false;S.loan=l-a;S.money-=a;return true}
+/*/L*/
+</script>
+<script src="extra.js"></script>
+<script src="sound.js"></script>
+<script src="story.js"></script>
+<script src="ch2.js"></script>
+<script src="ch3.js"></script>
+<script src="daily.js"></script>
+<script>{
+const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
+const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];
+const bowl=(o,k=3)=>`<svg viewBox="0 0 100 62" aria-hidden="true"><path d="M8 24h84c0 20-15 32-28 34H36C23 56 8 44 8 24z" fill="#d93a26"/><path d="M13 36q37 11 74 0" stroke="#fff0d6" stroke-width="3" fill="none" stroke-dasharray="7 5"/><ellipse cx="50" cy="24" rx="42" ry="13" fill="#fff0d6"/><ellipse cx="50" cy="24" rx="37" ry="10" fill="${k>1?SC[o[1]]:'#dcc6a4'}"/>${k>0?`<path d="M22 24q7-6 14 0t14 0 14 0 14 0M28 29q7-5 14 0t14 0 14 0" fill="none" stroke="#ffd766" stroke-width="${o[0]?5:2.4}"/>`:''}${k>2?['<g stroke="#8d3b26" stroke-width="2"><circle cx="42" cy="21" r="9" fill="#e59a7c"/><circle cx="59" cy="22" r="9" fill="#e59a7c"/></g>','<ellipse cx="50" cy="21" rx="12" ry="9" fill="#fff"/><circle cx="50" cy="21" r="6" fill="#ff9d1e"/>','<g fill="none" stroke="#4f9a3a" stroke-width="3"><circle cx="38" cy="20" r="4"/><circle cx="51" cy="24" r="4"/><circle cx="62" cy="19" r="4"/><circle cx="49" cy="16" r="3"/></g>','<path d="M56 2h22v24H56z" fill="#1d3029"/>'][o[2]]:''}</svg>`;
+const man=(c,mood)=>{const i=c.id,h=['#2a1a18','#5b3320','#8a8580','#3a2440','#a8662e'][i%5],b=['#3f6f8f','#c9a13b','#7d4a86','#4d7a53','#b7543c','#d8cdbb'][i*7%6],sk=['#f4c9a0','#e8b487','#fbd8b6'][i%3];
+ return `<svg class="man" viewBox="0 0 60 84" aria-hidden="true"><path d="M6 84c0-26 9-34 24-34s24 8 24 34z" fill="${c.vip?'#1f1a22':b}"/>${c.vip?'<path d="M26 52l4 5 4-5 3 3-3 5h-8l-3-5z" fill="#ffc46b"/>':''}<circle cx="30" cy="30" r="19" fill="${sk}"/><path d="${i%2?'M10 30C8 8 52 6 50 30 42 20 22 18 10 30z':'M10 40C2 4 58 4 50 40 50 24 40 20 30 20S10 24 10 40z'}" fill="${h}"/>${mood<0?'<path d="M19 28l7 3M41 28l-7 3" stroke="#35160f" stroke-width="2.4"/>':''}<circle cx="23" cy="33" r="2.4" fill="#35160f"/><circle cx="37" cy="33" r="2.4" fill="#35160f"/><path d="${mood<0?'M25 43q5-5 10 0':mood?'M23 39q7 8 14 0z':'M26 41h8'}" stroke="#35160f" stroke-width="2.2" fill="${mood>0?'#a33':'none'}"/>${c.vip?'<path d="M12 15h36L42 3H18z" fill="#1f1a22"/><path d="M6 16h48" stroke="#1f1a22" stroke-width="4"/>':''}</svg>`};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let sg={o:[0,0,0],n:''};
+const sigUI=()=>{const ok=S.rp>=SIGC;return`<h2 style="margin-top:20px">看板商品を作る</h2><p style="font-size:14px;margin:0 0 8px">${S.sig?`今の看板商品は<b>「${esc(S.sig.n)}」</b>。`:'好きな組み合わせに、名前を付けましょう。'}客の4人に1人が注文し、値段は2割高く売れます。2章では全店の値段も少し上がります。</p><div class="sg">${bowl(sg.o)}<div>${[N,SP,T].map((l,r)=>`<div class="row">${l.map((x,i)=>r===1&&!soups().includes(i)?'':`<button data-sg="${r}" data-v="${i}" class="${sg.o[r]===i?'on':''}">${x}</button>`).join('')}</div>`).join('')}</div></div><div class="nm"><input id="signame" maxlength="12" aria-label="看板商品の名前" placeholder="名前（12文字まで）"><button data-mk="1" ${ok?'':'disabled'}>${S.sig?'作り直す':'決定'}（レシピ ${SIGC}）</button></div>`};
+const regUI=()=>`<h2 style="margin-top:20px">常連帳</h2><p style="font-size:14px;margin:0 0 4px">3回目からは「いつもの」としか言いません。好みはここで確かめられます。</p>${RGL.map((R,i)=>{const v=S.regs[i];return`<div class="rg1"><strong>${v?R.n:'まだ会っていない客'}</strong>${v?`　${R.j}　${v}／5<small>いつもの：${N[R.o[0]]}・${SP[R.o[1]]}・${T[R.o[2]]}</small>${R.s.slice(0,v).map(t=>`<p>${t}</p>`).join('')}`:''}</div>`}).join('')}`;
+const loanUI=(y,u)=>{const l=S.loan||0,room=Math.max(0,loanMax()-l);return`<h2 style="margin-top:20px">融資</h2><p style="font-size:14px;margin:0 0 8px">借入 <b>${y(l)}</b>　あと <b>${y(room)}</b> 借りられます。利息は1${u}${(rate()*100).toFixed(1)}%${l?`（${y(interest())}）`:''}。評判と利益が上がるほど、有利になります。</p><div class="ln"><button data-loan="b.25" ${room<10000?'disabled':''}>少し借りる</button><button data-loan="b1" ${room<10000?'disabled':''}>限度まで借りる</button><button data-loan="r.5" ${!l||S.money<Math.min(l,Math.max(10000,l/2))?'disabled':''}>半分返す</button><button data-loan="r1" ${!l||S.money<l?'disabled':''}>全額返す</button></div>`};
+const mood=(p,m)=>p/m<.35?-1:p/m>.75?1:0;
+const sig={};const put=(id,html)=>{if(sig[id]!==html){sig[id]=html;$(id).innerHTML=html}};
+const shopping=()=>tab==='s'&&!S.ch&&!BASE&&innerWidth<900;
+let tab='k',paused=false,news='',newsT=0,seatFor=null;
+fx=(k,a,b,t)=>{SND.play({say:'news',pay:t?'pay':'auto',rp:'up',vip:'up',vipno:'tap',cut:'lost',lost:'lost',angry:'lost'}[k],Math.min(12,S.combo||0));if(k==='say'){news=a;newsT=3.5;return}const m={pay:'+'+b+(t?'（チップ'+t+'）':''),rp:'レシピ +1',vip:'食通が大満足！ レシピ +3',vipno:'食通は普通の顔だ',cut:'コンボが途切れた',lost:'列の客が帰った',angry:'怒って帰った'}[k];
+ const e=document.createElement('b');e.textContent=m;const w=$('scene').clientWidth,r=k==='lost'?{x:20,y:250}:{x:Math.min(w-150,Math.max(8,w/2+(a-2.5)*Math.min(640,w-32)/6-36)),y:k==='rp'?150:120};e.style.left=r.x+'px';e.style.top=r.y+'px';if(k==='lost'||k==='angry')e.style.color='#ffb3a3';$('fx').append(e);setTimeout(()=>e.remove(),1200)};
+function draw(){document.body.classList.toggle('ch2',S.ch===2);document.body.classList.toggle('ch3',S.ch===3);document.body.classList.toggle('help',!!BASE);
+ $('money').textContent=yen(S.money);$('money').className=S.money<0?'neg':'';$('rep').textContent=Math.round(S.rep);$('rp').textContent=S.rp;$('day').textContent=S.day+'日目';$('clock').firstChild.style.width=S.t/DAY*100+'%';
+ if(S.ch>1){(S.ch===3?C3:C2).draw();$('pause').textContent=paused?'再開':'一時停止';return modal()}
+ if(BASE){$('day').textContent='残り'+Math.ceil(S.help)+'秒';$('clock').firstChild.style.width=S.help/(S.hm||30)*100+'%'}
+ const a=act(),n=seatsN();
+ put('seats',S.seats.slice(0,n).map((x,i)=>{const on=x.s==='sit'||x.s==='ready'||x.s==='dirty';
+  const tag={sit:'注文',wait:x.auto?'調理中':x===a?'調理待ち':'待ち',ready:'運ぶ',dirty:'片付け',eat:''}[x.s];
+  return `<button class="seat ${on?'act':''}" data-seat="${i}" aria-label="席${i+1} ${tag||'空き'}">${tag?`<span class="tag">${x.reg!==undefined&&(x.s==='sit'||x.s==='wait')?RGL[x.reg].n:tag}</span>`:''}${x.s==='sit'||x.s==='wait'||x.s==='ready'?'<span class="bar"><i></i></span>':''}${x.s==='wait'&&x.auto?'<span class="bar ck"><i></i></span>':''}${x.s==='empty'||x.s==='dirty'?'':man(x,x.s==='eat'?1:mood(x.p,x.m))}${x.s==='empty'||x.s==='sit'||x.s==='wait'?'':bowl(x.o,x.s==='dirty'?0:3).replace('<svg','<svg class="dish"')}</button>`}).join(''));
+ $('seats').style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+ S.seats.slice(0,n).forEach((x,i)=>{const b=$('seats').children[i].querySelector('.bar:not(.ck) i');if(b)b.style.width=Math.max(0,x.p/x.m*100)+'%'});
+ const cooking=S.seats.filter(x=>x.s==='wait'&&x.auto).length,hd=(c,on)=>`<svg viewBox="0 0 40 46" aria-hidden="true"><path d="M4 46c0-14 6-18 16-18s16 4 16 18z" fill="${c}"/><circle cx="20" cy="19" r="12" fill="#f4c9a0"/><path d="M7 14h26l-2-9H9z" fill="#fff"/><circle cx="16" cy="20" r="1.6" fill="#35160f"/><circle cx="24" cy="20" r="1.6" fill="#35160f"/></svg>`,crew=(l,n,on,c)=>n?`<span class="${on?'go':''}">${hd(c)}${l}<small>${on||'待機中'}</small></span>`:'';
+ put('crew',(S.today?`<span>${evd().n}</span>`:'')+crew('厨房'+S.up.cook+'人',S.up.cook,cooking?cooking+'杯調理中':'','#d93a26')+crew('ホール'+S.up.hall+'人',S.up.hall,S.seats.some(x=>x.s==='ready')?'配膳中':'','#3f6f8f'));
+ S.seats.slice(0,n).forEach((x,i)=>{const b=$('seats').children[i].querySelector('.ck i');if(b)b.style.width=Math.min(1,x.c)*100+'%'});
+ LOOK.draw(put);
+ put('street',S.q.map((c,i)=>`<div class="cu">${c.reg!==undefined?`<em>${RGL[c.reg].n}</em>`:''}${man(c,mood(c.p,c.m||32))}<span class="bar"><i></i></span></div>`).join('')||'<p>並んでいる客はいません</p>');
+ S.q.forEach((c,i)=>$('street').children[i].querySelector('.bar i').style.width=Math.max(0,c.p/(c.m||32)*100)+'%');
+ const cnt=[S.seats.filter(x=>x.s==='sit').length,S.seats.filter(x=>x.s==='wait').length,S.seats.filter(x=>x.s==='ready').length,S.seats.filter(x=>x.s==='dirty').length],mx=Math.max(...cnt),free=S.seats.some((x,i)=>i<n&&x.s==='empty');
+ put('flow',[['ticket','注文をとる'],['','調理'],['hall','運ぶ'],['dish','片付け']].map(([k,l],i)=>`<button ${k?`data-do="${k}"`:'disabled'} class="${mx>1&&cnt[i]===mx?'jam':''}">${l}<b>${cnt[i]}${mx>1&&cnt[i]===mx?' 詰まり':''}</b></button>`).join(''));
+ put('ticket',a?`${bowl(a.o,a.k)}<div><p>${a.vip?'<b>食通の注文</b>（素早く正確に）':a.reg!==undefined?`<b>${RGL[a.reg].n}</b>（${RGL[a.reg].j}）`:a.sig?`<b>看板商品「${esc(S.sig.n)}」</b>`:'注文'}${a.miss?'　間違えたのでチップなし':''}</p><ol>${a.reg!==undefined&&S.regs[a.reg]>1?'<li>いつもの</li>'+[N,SP,T].map((l,i)=>i<a.k?`<li class="done">${l[a.o[i]]}</li>`:'').join(''):[N,SP,T].map((l,i)=>`<li class="${i<a.k?'done':''}">${l[a.o[i]]}</li>`).join('')}</ol>${S.combo>1?`<p style="color:#b3200c;font-weight:900">コンボ ${S.combo}　チップ${tipX().toFixed(1)}倍</p>`:''}</div>`:`${bowl([0,0,0],0)}<p>${cnt[2]?'できた丼を運びましょう。':cnt[0]?'「注文をとる」を押しましょう。':cnt[3]?'席を片付けましょう。':cooking?'バイトが調理中です。':'手が空いています。'}</p>`);
+ const row=(l,r,cs)=>'<div>'+l.map((x,i)=>r===1&&!soups().includes(i)?'':`<button data-r="${r}" data-v="${i}" class="${a&&a.k===r?'':'off'}"><i style="background:${cs[i]}"></i>${x}</button>`).join('')+'</div>';
+ put('picks',row(N,0,['#fff1b8','#ffd04f'])+row(SP,1,SC)+row(T,2,['#e59a7c','#ff9d1e','#4f9a3a','#1d3029']));
+ const ups=(o,l,cur,u)=>Object.entries(o).map(([k,x])=>{const c=x.c[l[k]];return`<div class="up"><div><strong>${x.n}</strong>　Lv.${l[k]}<small>${x.d}${x.w?`（日給${x.w}円から。毎日成長する）${l[k]?crewOf(k).map(p=>`<br>${p.n}：${TR[p.t].n}、速さ${Math.round(p.sp*100)}%、日給${yen(Math.round(p.pay*x.w/10)*10)}`).join(''):''}`:''}</small></div><button data-buy="${k}" ${c===undefined||cur<c?'disabled':''}>${c===undefined?'最大':u(c)}</button></div>`}).join('');
+ put('ups',ups(U,S.up,S.money,yen));put('recs',ups(R,S.rec,S.rp,c=>'レシピ '+c));
+ put('goal',S.clear?'1章クリア済み。このまま店を育てられます。<br><button data-go="ch2" style="background:var(--cream);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;margin-top:6px;font-weight:900">2章へ進む</button>':S.boss?`1章の目標：2号店の開店資金をためる<br>${yen(Math.max(0,own1()))}／${yen(FUND)}（借りたお金は数えません）`:`最初の目標：店長になる<br>4つの自動化をそろえましょう（今 ${AUTO4.filter(k=>S.up[k]).length}／4）<br>${AUTO4.map(k=>(S.up[k]?'済 ':'未 ')+U[k].n).join('　')}`);
+ put('loan',loanUI(yen,'日'));put('regb',regUI());if(sig.sigb!==sigUI()){put('sigb',sigUI());$('signame').value=sg.n}
+ const nw=S.ev?(S.ev.k==='tv'?'テレビ局が取材したいそうです。<div><button data-ans="0">受ける（客が殺到）</button><button data-ans="1">断る（評判が少し上がる）</button></div>':'食材の匂いが少しおかしい。食中毒の疑いがあります。<div><button data-ans="0">全部入れ替える</button><button data-ans="1">このまま使う</button></div>'):newsT>0?news:'';
+ $('news').hidden=!nw;put('news',nw);
+ $('pause').textContent=paused?'再開':'一時停止';const tb=document.querySelector('#tabs [data-tab=k]');tb.textContent=shopping()?'厨房に戻る（停止中）':'厨房';modal()}
+const warn=()=>S.red?`<p class="warn">所持金がマイナスです。あと${3-S.red}日続くと倒産します。</p>`:'';
+function modal(){const m=S.mode;let h='';const L=S.last;
+ if(m==='title')h=`${bowl([1,0,1])}<h1>深夜のラーメン屋</h1><p>客が座ったら注文をとり、<b>麺→スープ→具</b>の順に選んで、運んで、片付ける。間違えずに続けると、チップが増えます。稼いだお金で機械とバイトを入れ、店を自動化しましょう。</p><p><b>最初の目標は「店長になる」こと。</b>厨房バイト・ホールバイト・券売機・食洗機がそろえば達成です。そのあと、2号店の開店資金をためましょう。</p><p>毎日、家賃と人件費がかかります。<b>所持金マイナスで3日続けて閉店すると倒産です。</b></p><button data-go="play">店を開ける</button>${DY.btn}${SND.ui()}`;
+ else if(m==='play'){if(paused)h='<h2>一時停止中</h2><button data-go="play">再開する</button>'+DY.btn+SND.ui()}
+ else if(m==='boss')h=`<h1>店長になった！</h1><p>4つの自動化がそろい、店はバイトと機械に任せられるようになりました。</p><p><b>次の目標は、2号店の開店資金${yen(FUND)}をためること。</b>借りたお金は数えません。</p><button data-go="play">店に戻る</button>`;
+ else if(m==='clear')h=`<h1>1章クリア</h1><p>2号店の開店資金が${yen(FUND)}たまりました。このお金を持って、街へ店を広げましょう。</p><button data-go="ch2">2章へ進む</button><button data-go="play">この店を続ける</button><button data-card="1" style="background:#c9822c">結果カードを作る</button>`;
+ else if(m==='ledger')h=`<h2>${L.day}日目の決算</h2><dl><dt>売った数</dt><dd>${L.n}杯</dd><dt>帰った客</dt><dd>${L.lost}人</dd><dt>売上</dt><dd>${yen(L.sale)}</dd><dt>食材費</dt><dd>${yen(-L.food)}</dd><dt>人件費</dt><dd>${yen(-L.w)}</dd><dt>家賃</dt><dd>${yen(-L.r)}</dd>${L.it?`<dt>融資の利息</dt><dd>${yen(-L.it)}</dd>`:''}<dt><b>利益</b></dt><dd>${yen(L.pr)}</dd></dl>${warn()}<button data-go="play">次の日へ</button>`;
+ else if(m==='bust')h=`<h1>倒産</h1><p>3日続けて支払いができず、店を閉めることになりました。${L.day}日間で${S.tot}杯のラーメンを出しました。</p><button data-go="new">もう一度、店を始める</button><button data-card="1" style="background:#c9822c">結果カードを作る</button>`;
+ else if(m==='hire')h=`<h2>${U[S.hk].n}を選ぶ</h2><p>雇う費用は、誰でも${yen(U[S.hk].c[S.up[S.hk]])}です。</p>${cands(S.hk).map((c,i)=>`<div class="hr"><div><b>${c.n}</b>（${TR[c.t].n}）<br>${S.hk==='hall'&&c.t==='fast'?'とても速い':TR[c.t].d}<br>最初の日給 ${yen(U[S.hk].w*TR[c.t].w)}</div><button data-hire="${i}">雇う</button></div>`).join('')}<button data-go="play" style="background:var(--wood)">今はやめる</button>`;
+ else if(m==='card')h='<h2>結果カード</h2><img id="cimg" alt="結果カード"><p>画像は、長押し（PCは右クリック）で保存できます。</p><button data-card="text">文章をコピー</button><button data-go="uncard">戻る</button>';
+ else if(m==='away')h=`<h2>おかえりなさい</h2><p>留守の間に、店が<b>${yen(S.gain)}</b>稼ぎました。</p><button data-go="play">店に戻る</button>`;
+ else if(m==='reset')h='<h2>最初からやり直しますか？</h2><p>お金も設備もすべて消えます。元に戻せません。</p><button data-go="new">やり直す</button><button data-go="play">やめる</button>';
+ h=m==='talk'?talkUI(man):DY.modal(m)||C2.modal(m)||C3.modal(m)||h;
+ SND.mode(m);SND.frame({ch:S.ch||1,run:m==='play'&&!paused&&!shopping(),hot:!!BASE||!S.ch&&S.rush>0});$('veil').hidden=!h;if(sig.card!==h){put('card',h);if(h)$('card').querySelector('button').focus({preventScroll:true});if(m==='card')drawCard();DY.opened()}DY.paint()}
+const rankOf=()=>S.log.c?'全国制覇の社長':S.log.b?'十店舗のオーナー':S.log.a?'一人前の店長':S.boss?'店長':'見習い店主';
+const facts=()=>[S.log.a&&`1章　${S.log.a}日でクリア`,S.log.b&&`2章　${S.log.b}日でクリア`,S.log.c&&`3章　${S.log.c}か月で全国制覇`,!S.log.a&&`${S.day-1}日間の営業`,`売ったラーメン　${Math.round(S.tot).toLocaleString()}杯`,`最高コンボ　${S.best}`,`なじみの常連　${S.regs.filter(v=>v>4).length}／4人`].filter(Boolean).slice(0,6);
+async function drawCard(){const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d');try{await Promise.all([document.fonts.load('60px "Dela Gothic One"','深夜のラーメン屋'),document.fonts.load('900 34px "Zen Maru Gothic"','杯')])}catch{}
+ x.fillStyle='#2b1322';x.fillRect(0,0,1200,630);x.fillStyle='#421d33';[[0,330,150],[150,260,110],[260,360,170],[430,290,120],[900,320,130],[1030,250,170]].forEach(([a,b,w])=>x.fillRect(a,b,w,380));
+ x.fillStyle='#8d4a2b';x.fillRect(0,0,1200,18);for(let i=0;i<6;i++){x.fillStyle=i%2?'#c93422':'#d93a26';x.fillRect(i*200,18,198,86)}
+ x.fillStyle='#fff0d6';x.textAlign='center';x.font='54px "Dela Gothic One",sans-serif';x.fillText('深夜のラーメン屋',600,82);
+ x.textAlign='left';x.font='30px "Dela Gothic One",sans-serif';x.fillStyle='#ffc46b';x.fillText('あなたの称号',70,172);x.fillStyle='#fff0d6';x.font='62px "Dela Gothic One",sans-serif';x.fillText(rankOf(),70,246);
+ x.font='900 33px "Zen Maru Gothic",sans-serif';facts().forEach((t,i)=>x.fillText(t,70,316+i*50));
+ const im=new Image();await new Promise(r=>{im.onload=im.onerror=r;im.src='data:image/svg+xml,'+encodeURIComponent(bowl(S.sig?.o||[1,0,1]).replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="420" height="260"'))});if(im.naturalWidth)x.drawImage(im,725,250,420,260);
+ x.textAlign='center';x.font='36px "Dela Gothic One",sans-serif';x.fillStyle='#ffc46b';x.fillText(S.sig?'「'+S.sig.n+'」':'いつもの一杯',935,566,440);
+ const el=$('cimg');if(el)el.src=c.toDataURL('image/png')}
+function copyCard(b){const t=`【深夜のラーメン屋】${rankOf()}\n${facts().join('\n')}${S.sig?`\n看板商品「${S.sig.n}」`:''}`;const p=navigator.clipboard?.writeText(t);(p||Promise.reject()).then(()=>b.textContent='コピーしました',()=>b.textContent='コピーできませんでした')}
+const save=()=>{const b=BASE||S;b.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(b))}catch{}};
+let wait=0;
+function go(e,el){const d=el.dataset,pre={money:S.money,rp:S.rp,dirty:S.seats.filter(x=>x.s==='dirty').length};
+ if(d.snd)SND.flip(d.snd);
+ else if(d.tk){talkGo(d.tk);save()}
+ else if(d.dy){DY.click(d.dy,el);if(d.dy==='go')paused=false;if(d.dy==='back'&&S.mode==='play')paused=true;if(d.dy!=='open')save()}
+ else if(d.go==='uncard'){S.mode=S.back||'play'}
+ else if(d.c2){C2.click(d);save()}
+ else if(d.c3){C3.click(d);save()}
+ else if(d.loan){(d.loan[0]==='b'?borrow:repay)(+d.loan.slice(1))&&save()}
+ else if(d.go==='ch3')S.mode='intro3';
+ else if(d.go==='ch2')S.mode='intro2';
+ else if(d.go){if(d.go==='new'){const g=S.leg||0;S=fresh();S.leg=g;S.money+=5000*g}S.mode='play';paused=false;wait=0;save()}
+ else if(d.tab){tab=d.tab;$('kitchen').hidden=tab!=='k';$('shop').hidden=tab!=='s';document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab))}
+ else if(el.id==='pause')paused=!paused;else if(el.id==='reset')S.mode='reset';
+ else if(d.ans)answer(+d.ans);else if(d.buy){if(d.buy==='cook'||d.buy==='hall'){cands(d.buy);S.hk=d.buy;S.mode='hire'}else buy(d.buy)&&save()}
+ else if(d.hire){S.mode='play';buy(S.hk,+d.hire);save()}
+ else if(d.sg)sg.o[+d.sg]=+d.v;
+ else if(d.mk){sg.n=$('signame').value;if(makeSig(sg.o,sg.n))save();else $('signame').focus()}
+ else if(d.card){if(d.card==='text')copyCard(el);else{S.back=S.mode;S.mode='card'}}
+ else if(d.seat){const i=+d.seat;order(1,i)||serve(i,1)||clean(i,1)}
+ else if(d.do==='ticket')order(1);else if(d.do==='hall')serve(find('ready'),1);else if(d.do==='dish')clean(find('dirty'),1);
+ else if(d.r&&pick(+d.r,+d.v)<0){el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),250)}
+ SND.act(d,pre,el);draw()}
+/* 操作系は押した瞬間に反応させ、購入や画面切替は誤操作防止のためクリックで受ける */
+const quick=el=>el.dataset.seat||el.dataset.do||el.dataset.r;
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('button');if(el&&!el.disabled&&quick(el)&&e.button===0)go(e,el)});
+document.addEventListener('click',e=>{const el=e.target.closest('button');if(el&&!el.disabled&&(!quick(el)||e.detail===0))go(e,el)});
+document.addEventListener('input',e=>{if(e.target.id==='signame')sg.n=e.target.value});
+let last=0,sv=0;
+function back(){const sec=(Date.now()-S.at)/1000;if(sec>60&&S.mode!=='title'&&S.mode!=='talk'&&!S.mode.startsWith('bust')){const g=S.ch===3?away3(sec):S.ch===2?away2(sec):away(sec);if(g>0){S.money+=g;S.gain=g;S.mode='away'}}S.at=Date.now()}
+function loop(){const now=performance.now(),dt=Math.min(.25,(now-last)/1000);last=now;if(document.hidden)return;
+ if(!paused&&!BASE&&!shopping())storyCheck();
+ if(S.ch>1){if(S.mode==='play'&&!paused)(S.ch===3?tick3:tick2)(dt)}
+ else if(S.mode==='play'&&!paused&&!shopping()){tick(dt);newsT-=dt;if(BASE&&(S.help-=dt)<=0)S.daily?DY.end():helped()}else if(S.mode==='ledger'&&(wait+=dt)>6){S.mode='play';wait=0}
+ if((sv+=dt)>3&&S.mode!=='title'){sv=0;save()}draw()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.mode!=='title')save()}else{back();last=performance.now()}});
+function start(d){let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(s&&s.v===1){S={...fresh(),...s};if(S.mode==='reset'||S.mode==='intro2'||S.mode==='intro3')S.mode='play';back()}
+ if(innerWidth<900)$('shop').hidden=true;last=performance.now();draw();setInterval(loop,80)}
+const hot=window.claude?.hot;C2.init({put,yen,man,loanUI});C3.init({put,yen,man,loanUI});hot?.snapshot?.(()=>BASE||S);hot?.ready?hot.ready(start):start(hot?.data??{});
+}</script></body></html>

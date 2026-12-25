@@ -107,7 +107,7 @@ function tickF(dt){migrate();if(!F||F.own!==S||F.z!==S.up.seat)build();S.t+=dt;F
  if(S.up.dish&&F.dirt>0){F.pd+=dt/MT.dish[S.up.dish];if(F.pd>=1){F.pd=0;F.dirt--;F.clean++}}
  for(const o of F.ord){o.age+=dt;if(!o.by&&o.k)o.idle+=dt}const o1=actF();if(o1&&!o1.k&&!o1.nood&&S.up.noodle&&F.stock>0&&(F.idle<4||!S.up.cook&&S.auto!=='cook')){F.stock--;o1.nood=1;o1.k=1;o1.idle=0}
  for(const a of F.a)runA(a,dt);F.pops=F.pops.filter(p=>(p.l-=dt)>0);
- if(S.ev){if((S.ev.t-=dt)<=0)answer(1)}else if(open&&S.day>2&&(S.evT-=dt)<=0)S.ev={k:rnd(['tv','food']),t:14};
+ if(S.ev){if((S.ev.t-=dt)<=0)answer(1)}else if(open&&S.day>2&&(S.evT-=dt)<=0){/* 取材は今までどおり。食中毒の疑いは8日以上あけて、まれに起こす */const r=Math.random();if(r<.5)S.ev={k:'tv',t:14};else if(r<.65&&S.day-(S.foodD||0)>=8){S.foodD=S.day;S.ev={k:'food',t:14}}else S.evT=50+Math.random()*30}
  if(!open){F.over+=dt;if(F.g.every(g=>g.s==='leave')||F.over>25){for(const s of F.s)if(s.d||s.g){s.d=0;s.g=0}F.over=0;const w=wage();close();S.last.note=night();F=null;return}}
  goal1()}
 /*/LF*/

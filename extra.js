@@ -2,8 +2,8 @@
 /*LX*/
 const TR={norm:{n:'まじめ',d:'欠点がない',sp:1,w:1},fast:{n:'せっかち',d:'とても速いが、ときどき作り間違える',sp:1.35,w:1,err:.12},kind:{n:'ていねい',d:'少し遅いが、客の評判が上がりやすい',sp:.88,w:1,kind:.5},grow:{n:'努力家',d:'最初は遅いが、2倍の速さで成長する',sp:.85,w:.9,grow:2},cheap:{n:'のんびり',d:'遅いが、日給が3割安い',sp:.85,w:.7},star:{n:'人気者',d:'少し遅いが、来る客が1割増える',sp:.9,w:1.1,pop:.1}};
 /* 「せっかち」の作り間違いは厨房だけ。ホールでは起きない */
-const BN=['あおい','けんた','みさき','たくみ','ゆい','だいち','さくら','れん','ななみ','しょう','ほのか','りく','まお','こうき'];
-function cands(k){if(!S.cand[k]){const t=Object.keys(TR).sort(()=>Math.random()-.5).slice(0,3),n=[...BN].sort(()=>Math.random()-.5);S.cand[k]=t.map((t,i)=>({t,n:n[i]}))}return S.cand[k]}
+const BN=['あおい','けんた','みさき','たくみ','ゆい','だいち','さくら','れん','ななみ','しょう','ほのか','りく','まお','こうき','はると','ひな','そうた','めい','いつき','あかり','ゆうま','りん','かいと','すず','なおき','えま','しゅん','のぞみ','たいち','ちひろ','まさと','かえで','けいすけ','ことね','りょう','さき','ともや','みゆ','あきら','ふみか','げん','つむぎ','ごろう','はな','じん','ゆず','てつや','しおり','まこと','れいな'];
+function cands(k){if(!S.cand[k]){const t=Object.keys(TR).sort(()=>Math.random()-.5).slice(0,3),us=new Set([S,...(N2()?S.c.st:[])].flatMap(o=>o.staff?[...o.staff.cook,...o.staff.hall].map(x=>x.n):[])),ls=BN.filter(x=>!us.has(x)),n=[...(ls.length<3?BN:ls)].sort(()=>Math.random()-.5);S.cand[k]=t.map((t,i)=>({t,n:n[i]}))}return S.cand[k]}
 const crewAvg=(k,f)=>{const a=crewOf(k);return a.length?a.reduce((s,x)=>s+(TR[x.t][f]||0),0)/a.length:0};
 const popular=()=>1+['cook','hall'].reduce((s,k)=>s+crewOf(k).reduce((a,x)=>a+(TR[x.t].pop||0),0),0);
 const RGL=[
@@ -15,11 +15,11 @@ const EVD={rain:{n:'雨',m:'雨の夜です。客は少なめですが、長く�
 const evd=()=>S.today&&!S.help?EVD[S.today]:{};
 function newDay(){S.today=S.day>1&&Math.random()<.65?rnd(Object.keys(EVD).filter(k=>S.day>3||k!=='rain')):null;S.regT=S.day>1&&(evd().reg||Math.random()<.9)?6+Math.random()*34:0;if(S.today)fx('say',evd().m)}
 function regular(){if(S.regT&&S.t>=S.regT&&S.q.length<7){const o=RGL.map((_,i)=>i).filter(i=>S.regs[i]<5),r=rnd(o.length?o:[0,1,2,3]),m=48*(1+.4*ease());S.q.unshift({id:1000+r*13,p:m,m,reg:r});S.regT=0;fx('say',RGL[r].n+'が来ました')}}
-function choose(c){if(c.reg!==undefined)return[...RGL[c.reg].o];if(S.sig&&Math.random()<.25)return[...S.sig.o,'sig'];const e=evd(),h=Math.random()<.6;return[h&&e.nd!==undefined?e.nd:rnd([0,1]),rnd(soups()),h&&e.tp!==undefined?e.tp:rnd([0,1,2,3])]}
+function choose(c){if(c.reg!==undefined)return[...RGL[c.reg].o];const g=sigN();if(g&&Math.random()<.25+.06*sigM())return[...g.o,'sig'];if(!S.help&&!S.daily&&Math.random()<.35){const z=SEA[seaI()];if(soups().includes(z.s))return[z.m??rnd([0,1]),z.s,rnd([0,1,2,3])]}const e=evd(),h=Math.random()<.6;return[h&&e.nd!==undefined?e.nd:rnd([0,1]),rnd(soups()),h&&e.tp!==undefined?e.tp:rnd([0,1,2,3])]}
 const tipX=()=>(1+Math.min(S.combo,20)*.1)*(evd().tip||1);
 function met(x){const r=x.reg,R=RGL[r];if(x.miss){fx('say',R.n+'は、いつもと違う味に首をかしげました');return}if(x.man)S.rp++;if(S.regs[r]<5){S.regs[r]++;fx('say',R.n+'：'+R.s[S.regs[r]-1]);if(S.regs[r]===5)S.rp+=3}else fx('say',R.n+'は、いつもの席で満足そうです')}
 const SIGC=3;
-function makeSig(o,n){n=String(n||'').trim().slice(0,12);if(!n||S.rp<SIGC||!soups().includes(o[1]))return false;S.rp-=SIGC;S.sig={o:[...o],n};return true}
+function makeSig(o,n){n=String(n||'').trim().slice(0,12);if(!n||S.rp<SIGC||!soups().includes(o[1]))return false;S.rp-=SIGC;const g={o:[...o],n};if(N2()){st0().sig=g;S.sig=S.sig||g}else S.sig=g;return true}
 /*/LX*/
 
 /* 上の数字は、変わったときだけ書き直す(1〜3章で共通) */

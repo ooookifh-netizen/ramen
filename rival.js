@@ -12,7 +12,7 @@ const shareF=()=>{const h=st0().sh;return h===undefined?1:h*.01*(h<20?.9:1)};
 function initR(){const c=S.c;if(c.rv)return;c.rv=1;c.inu=[];c.kb=[];c.st.forEach((s,k)=>{s.sh=45;s.pl=0;enterR(s)})}
 function enterR(s){const c=S.c,d=RAREA[LOT[s.i].ty],t=s.lt===d?rnd(Object.keys(RT).filter(q=>q!==d)):d,fr=LOT.map((_,i)=>i).filter(i=>i&&!store(i)&&!isK(i)&&!c.inu.includes(i)&&i!==c.sel).sort((a,b)=>dist2(a,s.i)-dist2(b,s.i));s.lt=t;s.rv={t,i:fr.length>4?fr[0]:0,b:RT[t].b+(s.beat||0)*.12,cd:3+Math.floor(Math.random()*3),on:'',d:0,nx:'',q:Math.floor(Math.random()*3)};s.win=0}
 /* 今いる店(S)の、落ち着く先の割合 */
-function aimR(s){const r=s.rv,T=RT[r?r.t:s.lt||'k'],a=(S.rep/60)**T.r*pf()**-T.p*(1+T.s*(S.up.seat*.13+S.up.sign*.07))*.88*(s.lim?1.4:1)*(s.fly>0?1.5:1),o=r?.4:.55;let b=0;if(r){b=r.b;if(r.on==='cut')b*=s.pl<0?1:1.6;if(r.on==='ad')b*=s.fly>0?1:1.6;if(r.on==='menu')b*=s.lim?1:1.5}const z=a+b+o;return{sh:a/z*100,rs:b/z*100}}
+function aimR(s){const r=s.rv,T=RT[r?r.t:s.lt||'k'],a=(S.rep/60)**T.r*pf()**-T.p*(1+T.s*(S.up.seat*.13+S.up.sign*.07))*.88*(s.lim?1.4:1)*(s.fly>0?1.5:1)*(1+.06*sigM()),o=r?.4:.55;let b=0;if(r){b=r.b;if(r.on==='cut')b*=s.pl<0?1:1.6;if(r.on==='ad')b*=s.fly>0?1:1.6;if(r.on==='menu')b*=s.lim?1:1.5}const z=a+b+o;return{sh:a/z*100,rs:b/z*100}}
 const wantP=()=>crewAll().filter(({x})=>!x.mg).sort((a,b)=>a.x.sa+a.x.lo-b.x.sa-b.x.lo)[0],pullT=()=>crewAll().find(({x})=>x.pu),keepC=x=>pullT()?daily1(pullT().x,pullT().k)*5:0;
 function rivalDay(){if(S.mode==='bust2')return;initR();const c=S.c,N=c.last.notes,G=c.last.good=[];
  /* 相手が動くのは、会社全体で5〜7日に1回、1店だけ */

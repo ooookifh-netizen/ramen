@@ -20,7 +20,9 @@ const grad=()=>{const b=(S.h?.bz?.sch||0)*7,v=()=>Math.round(30+b+Math.random()*
 /* 社内にいない名前を選ぶ */
 const newN=()=>{const u=new Set([...(S.h?.emp||[]).map(x=>x.n),...S.c.st.flatMap(s=>[...s.staff.cook,...s.staff.hall].map(x=>x.n))]),l=BN.filter(n=>!u.has(n));return rnd(l.length?l:SUR)};
 const crew3=s=>[...s.staff.cook,...s.staff.hall].filter(x=>x.lo!==undefined);
-const pow3=s=>{const l=crew3(s),a=l.length?l.reduce((t,x)=>t+(x.sp+x.ca+x.ch)/3,0)/l.length:0,u=s.up,g=s.sig||S.sig,m=g?hitT(g.o,LOT[s.i].ty):0;return Math.round(Math.min(100,a*.5*Math.min(1,l.length/SIZE[u.seat].max)+(u.noodle+u.ticket+u.dish)/12*20+u.seat/3*10+u.sign/4*5+m*5))};
+/* 現場にいる間は、S(今いる店)を渡されても店の場所が分かるようにする */
+const tyS=s=>LOT[s.i??S.c.st[S.c.m].i].ty,sigO=s=>(s===S?S.c.st[S.c.m].sig:s.sig)||S.sig;
+const pow3=s=>{const l=crew3(s),a=l.length?l.reduce((t,x)=>t+(x.sp+x.ca+x.ch)/3,0)/l.length:0,u=s.up,g=sigO(s),m=g?hitT(g.o,tyS(s)):0;return Math.round(Math.min(100,a*.5*Math.min(1,l.length/SIZE[u.seat].max)+(u.noodle+u.ticket+u.dish)/12*20+u.seat/3*10+u.sign/4*5+m*5))};
 const model3=()=>{const l=S.c.st;return l.reduce((a,s)=>a+pow3(s),0)/l.length};
 const sync3=()=>{const c=S.c,s=c.st[c.m];if(s)for(const f of FSN)s[f]=S[f]};
 /* 店長が毎月、店の世話をする。社長が手を入れなくても、力75までは育つ */
@@ -29,7 +31,7 @@ function field3(){for(const s of S.c.st){const l=crew3(s),mx=SIZE[s.up.seat].max
   if(l.length&&!l.some(x=>x.mg))l.sort((a,b)=>b.ca+b.ch+b.lo-a.ca-a.ch-a.lo)[0].mg=1;
   const q=['noodle','ticket','dish'].sort((a,b)=>up[a]-up[b])[0];if(up[q]<3)up[q]++;else if(up.seat<3&&Math.random()<.35)up.seat++;s.rep=Math.min(90,s.rep+1);s.red=0}}
 /* 社長が現場に入る。その間、本社の時間は止まる */
-function visit3(k){const c=S.c,s=c.st[k];if(!s||S.ch!==3)return;sync3();FM.clear();F=null;for(const f of FSN)S[f]=s[f];c.m=c.cur=k;S.ch=2;S.vis=1;S.t=0;S.d=zeroD();S.ev=null;S.red=0;S.hr={...S.hn};S.h.vd=c.day;S.h.vk=k;S.mode='play'}
+function visit3(k){const c=S.c,s=c.st[k];if(!s||S.ch!==3)return;FM.clear();F=null;for(const f of FSN)S[f]=s[f];c.m=c.cur=k;S.ch=2;S.vis=1;S.t=0;S.d=zeroD();S.ev=null;S.red=0;S.hr={...S.hn};S.h.vd=c.day;S.h.vk=k;S.mode='play'}
 function leave3(){if(!S.vis)return;const c=S.c,h=S.h,d=c.day-h.vd,p=pow3(S);sync3();FM.clear();F=null;S.ch=3;S.vis=0;S.ev=null;S.red=0;S.mode='play';if(d>0&&h.vm!==h.m){h.vm=h.m;h.reg.forEach(g=>g.tr=Math.min(100,g.tr+4));say3('社長の視察で、全国の店が活気づきました（店の質＋4）',8)}else say3('本社に戻りました。現場の力は'+Math.round(model3())+'です')}
 /* ---- 始まりと引き継ぎ ---- */
 const newH=()=>({v:3,m:1,t:0,reg:RG.map((g,i)=>({n:i===2?10:0,fame:i===2?45:i===1||i===3?10:4,tr:45,rv:g.mk*.5,pl:null,won:0,sale:0,share:0,sold:0})),prod:[2,1,1,1],po:'ben',q:[],sel:2,emp:[],new:[],bz:{},w:WD.map(()=>0),ax:0,om:0,help:'dev',news:'',nt:0,last:null,sales:2e7,acc:0,clear:false,mt:[],foc:-1,hc:{},bl:0,el:0,rep:[]});
@@ -88,7 +90,7 @@ function next3(){const g=(S.leg||0)+1;S=fresh();S.leg=g;S.money+=5000*g;S.mode='
 const helpC=i=>Math.round((1e6+S.h.reg[i].n*6e4)/1e5)*1e5;
 function sigR(i){const g=S.h.reg[i];if(g.tr<38&&g.n>=15)return{c:'r',t:'店の質が下がっています（'+Math.round(g.tr)+'）',b:[['応援を送る',helpC(i),'help']].concat(who3('r'+i)?[]:[['エリア長を置く',0,'am']])};if(!who3('r'+i))return{c:'y',t:'エリア長がいません',b:[['いちばん向いた人を置く',0,'am']]};if(!fitR(i))return{c:'y',t:'この地方の客は「'+POL[RG[i].lk].n+'」を好みます',b:[['この地方だけ「'+POL[RG[i].lk].n+'」にする',0,'pol']]};return{c:'b',t:rank1(i)?'シェア1位。順調です':'順調です',b:[]}}
 function doR(i,a){const g=S.h.reg[i];if(a==='help'){if(S.money<helpC(i))return;S.money-=helpC(i);g.tr=Math.min(100,g.tr+20)}else if(a==='am')put3('r'+i,cand3('r'+i,new Set(S.h.emp.filter(x=>x.p)))[0]);else if(a==='pol')g.pl=RG[i].lk}
-function sigS(s){const l=crew3(s),p=pow3(s),g=s.sig||S.sig,m=g?hitT(g.o,LOT[s.i].ty):0;if(p>=70)return{c:'b',t:'全国のお手本になっています'};const w=l.length<SIZE[s.up.seat].max?'スタッフの人数（店長が募集中）':m<2?'看板の味を、客の好みに近づける':Math.min(s.up.noodle,s.up.ticket,s.up.dish)<3?'設備を新しくする':s.up.seat<3?'店を広げる':'スタッフを育てる';return{c:'b',t:'店長が回しています。行くと伸ばせる点：'+w}}
+function sigS(s){const l=crew3(s),p=pow3(s),g=sigO(s),m=g?hitT(g.o,tyS(s)):0;if(p>=70)return{c:'b',t:'全国のお手本になっています'};const w=l.length<SIZE[s.up.seat].max?'スタッフの人数（店長が募集中）':m<2?'看板の味を、客の好みに近づける':Math.min(s.up.noodle,s.up.ticket,s.up.dish)<3?'設備を新しくする':s.up.seat<3?'店を広げる':'スタッフを育てる';return{c:'b',t:'店長が回しています。行くと伸ばせる点：'+w}}
 /* ---- 月初の会議 ---- */
 const cardM=(d)=>{const h=S.h,i=d.i,R=RG[i],Q=n=>Math.round(n/1e4).toLocaleString()+'万円';switch(d.k){
  case'open':return{t:'今月は、どこに店を出しますか？',o:[...d.o.map(o=>({n:RG[o.i].n+'に'+o.n+'店',d:(rank1(o.i)?'シェアをさらに伸ばす':more3(o.i)<=o.n?'シェア1位に届く見込み':'1位まで、あと約'+more3(o.i)+'店')+(fitR(o.i)?'・方針が合う地方':''),c:o.n*open3(o.i)})),{n:'今月は出さない',d:'お金をためる',c:0}]};

@@ -188,18 +188,18 @@ function borrow(part){const room=loanMax()-(S.loan||0),a=part===1?man(room):Math
 function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Math.ceil(l*part)));if(a<=0||S.money<a)return false;S.loan=l-a;S.money-=a;return true}
 /*/L*/
 </script>
-<script src="extra.js?v=2.8"></script>
-<script src="sound.js?v=2.8"></script>
-<script src="story.js?v=2.8"></script>
-<script src="ch2.js?v=2.8"></script>
-<script src="ch3.js?v=2.8"></script>
-<script src="daily.js?v=2.8"></script>
-<script src="floor.js?v=2.8"></script>
-<script src="stores.js?v=2.8"></script><script src="rival.js?v=2.8"></script><script src="plus.js?v=2.8"></script>
-<script src="friends.js?v=2.8"></script>
-<script src="home.js?v=2.8"></script>
-<script src="guide.js?v=2.8"></script><script src="cloud.js?v=2.8"></script>
-<script src="update.js?v=2.8"></script>
+<script src="extra.js?v=2.8.1"></script>
+<script src="sound.js?v=2.8.1"></script>
+<script src="story.js?v=2.8.1"></script>
+<script src="ch2.js?v=2.8.1"></script>
+<script src="ch3.js?v=2.8.1"></script>
+<script src="daily.js?v=2.8.1"></script>
+<script src="floor.js?v=2.8.1"></script>
+<script src="stores.js?v=2.8.1"></script><script src="rival.js?v=2.8.1"></script><script src="plus.js?v=2.8.1"></script>
+<script src="friends.js?v=2.8.1"></script>
+<script src="home.js?v=2.8.1"></script>
+<script src="guide.js?v=2.8.1"></script><script src="cloud.js?v=2.8.1"></script>
+<script src="update.js?v=2.8.1"></script>
 <script>{
 const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
 const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];

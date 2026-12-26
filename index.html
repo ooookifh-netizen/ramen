@@ -188,18 +188,18 @@ function borrow(part){const room=loanMax()-(S.loan||0),a=part===1?man(room):Math
 function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Math.ceil(l*part)));if(a<=0||S.money<a)return false;S.loan=l-a;S.money-=a;return true}
 /*/L*/
 </script>
-<script src="extra.js?v=2.6"></script>
-<script src="sound.js?v=2.6"></script>
-<script src="story.js?v=2.6"></script>
-<script src="ch2.js?v=2.6"></script>
-<script src="ch3.js?v=2.6"></script>
-<script src="daily.js?v=2.6"></script>
-<script src="floor.js?v=2.6"></script>
-<script src="stores.js?v=2.6"></script><script src="rival.js?v=2.6"></script><script src="plus.js?v=2.6"></script>
-<script src="friends.js?v=2.6"></script>
-<script src="home.js?v=2.6"></script>
-<script src="guide.js?v=2.6"></script>
-<script src="update.js?v=2.6"></script>
+<script src="extra.js?v=2.7"></script>
+<script src="sound.js?v=2.7"></script>
+<script src="story.js?v=2.7"></script>
+<script src="ch2.js?v=2.7"></script>
+<script src="ch3.js?v=2.7"></script>
+<script src="daily.js?v=2.7"></script>
+<script src="floor.js?v=2.7"></script>
+<script src="stores.js?v=2.7"></script><script src="rival.js?v=2.7"></script><script src="plus.js?v=2.7"></script>
+<script src="friends.js?v=2.7"></script>
+<script src="home.js?v=2.7"></script>
+<script src="guide.js?v=2.7"></script><script src="cloud.js?v=2.7"></script>
+<script src="update.js?v=2.7"></script>
 <script>{
 const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
 const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];
@@ -261,7 +261,7 @@ function modal(){const m=S.mode;let h='';const L=S.last;
  else if(m==='play'){if(paused)h='<h2>一時停止中</h2><button data-go="play">再開する</button><button data-hm="home">ホームに戻る</button>'+FR.btn+SND.ui()}
  else if(m==='boss')h=`<h1>店長になった！</h1><p>4つの自動化がそろいました。画面上の「店長」で厨房かホールを選ぶと、あなたも自動で働きます。「手動」で手を休めると、椅子に座って見守ります。忙しいときは、いつでも手伝えます。</p><p><b>次の目標は、店を30席の大型店に広げ、2号店の開店資金${yen(FUND)}をためること。</b>借りたお金は数えません。</p><button data-go="play">店に戻る</button>`;
  else if(m==='clear')h=`<h1>1章クリア</h1><p>2号店の開店資金が${yen(FUND)}たまりました。このお金を持って、街へ店を広げましょう。</p><button data-go="ch2">2章へ進む</button><button data-go="play">この店を続ける</button><button data-card="1" style="background:#2f6fbe">結果カードを作る</button>`;
- else if(m==='ledger')h=`<h2>${L.day}日目の決算</h2>${PL.led()}<dl><dt>売った数</dt><dd>${L.n}杯</dd><dt>帰った客</dt><dd>${L.lost}人</dd><dt>売上</dt><dd>${yen(L.sale)}</dd><dt>食材費</dt><dd>${yen(-L.food)}</dd><dt>人件費</dt><dd>${yen(-L.w)}</dd><dt>家賃</dt><dd>${yen(-L.r)}</dd>${L.it?`<dt>融資の利息</dt><dd>${yen(-L.it)}</dd>`:''}<dt><b>利益</b></dt><dd>${yen(L.pr)}</dd></dl>${warn()}${PL.good(L.good)}${(L.note||[]).map(t=>`<p class="warn">${t}</p>`).join('')}<p style="margin:10px 0 0"><b>明日の営業時間</b></p>${FV.hrUI()}<button data-go="play">次の日へ</button>`;
+ else if(m==='ledger')h=`<h2>${L.day}日目の決算</h2>${CL.card()}${PL.led()}<dl><dt>売った数</dt><dd>${L.n}杯</dd><dt>帰った客</dt><dd>${L.lost}人</dd><dt>売上</dt><dd>${yen(L.sale)}</dd><dt>食材費</dt><dd>${yen(-L.food)}</dd><dt>人件費</dt><dd>${yen(-L.w)}</dd><dt>家賃</dt><dd>${yen(-L.r)}</dd>${L.it?`<dt>融資の利息</dt><dd>${yen(-L.it)}</dd>`:''}<dt><b>利益</b></dt><dd>${yen(L.pr)}</dd></dl>${warn()}${PL.good(L.good)}${(L.note||[]).map(t=>`<p class="warn">${t}</p>`).join('')}<p style="margin:10px 0 0"><b>明日の営業時間</b></p>${FV.hrUI()}<button data-go="play">次の日へ</button>`;
  else if(m==='bust')h=`<h1>倒産</h1><p>3日続けて支払いができず、店を閉めることになりました。${L.day}日間で${S.tot}杯のラーメンを出しました。</p><button data-go="new">もう一度、店を始める</button><button data-card="1" style="background:#2f6fbe">結果カードを作る</button>`;
  else if(m==='hire')h=FV.hire(yen);
  else if(m==='card')h='<h2>結果カード</h2><img id="cimg" alt="結果カード"><p>画像は、長押し（PCは右クリック）で保存できます。</p><button data-card="text">文章をコピー</button><button data-go="uncard">戻る</button>';
@@ -308,6 +308,7 @@ function go(e,el){const d=el.dataset,pre={money:S.money,rp:S.rp,dirty:S.seats.fi
  else if(d.sp)FV.pick(d.sp,1);
  else if(d.rv)actR(d.rv);
  else if(d.rn){RV.act(d.rn);wait=0;save()}
+ else if(d.cl){CL.click(d.cl,el);wait=0;save()}
  else if(d.pl){if(d.pl==='try'){sg.n=$('signame').value;tryT(sg.o)}else PL.click(d.pl,p=>{pane=p;const b=$('tabS');if(VW<900)b.click()});wait=0;save()}
  else if(d.tu){TU.click(d.tu);paused=false;save()}
  else if(d.mx)MX.click(d.mx,el,save);
@@ -333,7 +334,7 @@ function loop(){const now=performance.now(),dt=Math.min(.25,(now-last)/1000);las
  if(!halt()&&!BASE&&!shopping())storyCheck();
  if(S.ch===3){for(let i=times();i>0;i--)if(S.mode==='play'&&!halt())tick3(dt)}
  else if(S.mode==='play'&&!halt()&&!shopping()&&FL())newsT-=dt;
- else if(S.mode==='play'&&!halt()&&!shopping()){tick(dt);newsT-=dt;if(BASE&&(S.help-=dt)<=0)S.daily?DY.end():helped()}else if((S.mode==='ledger'||S.mode==='ledger2')&&!halt()&&(wait+=dt)>(N2()?RV.pend()?30:S.wk?.o?15:9:S.boss&&S.wk?.o?15:6)){S.mode='play';wait=0}
+ else if(S.mode==='play'&&!halt()&&!shopping()){tick(dt);newsT-=dt;if(BASE&&(S.help-=dt)<=0)S.daily?DY.end():helped()}else if((S.mode==='ledger'||S.mode==='ledger2')&&!halt()&&(wait+=dt)>(N2()?RV.pend()?30:S.wk?.o?15:9:CL.due()?30:S.boss&&S.wk?.o?15:6)){S.mode='play';wait=0}
  if((sv+=dt)>3&&S.mode!=='title'){sv=0;save()}draw()}
 /* 店内はなめらかに動かすため、描画のたびに進める */
 TU.link(()=>tab==='s'||VW>=900?pane:'',p=>{pane=p;if(VW<900)$('tabS').click()});
@@ -341,6 +342,7 @@ FV.init();let fl0=0,rd0=0;function fframe(now){const dt=Math.min(.1,(now-fl0)/10
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.mode!=='title')save()}else{back();last=performance.now()}});
 function start(d){let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(s&&s.v===1){S={...fresh(),...s};if(S.mode==='reset'||S.mode==='intro2'||S.mode==='intro3')S.mode='play';/* ホームから開くページで保存されたときは、もとの場面に戻す */for(let n=0;n<5;n++){const m={set:S.hb,how:S.hb,mv:S.hb,fr:S.fb,rk:S.fb,dintro:S.db,dend:S.db,hire:'play',todo:'play',card:S.back};if(!(S.mode in m))break;S.mode=m[S.mode]||'play'}convertN();convert3();if(S.ch===2&&S.c.cur!==S.c.m)mount(S.c.cur);back()}
- if(innerWidth<900)$('shop').hidden=true;last=performance.now();draw();setInterval(loop,80);FR.hash()}
+ if(innerWidth<900)$('shop').hidden=true;last=performance.now();draw();setInterval(loop,80);FR.hash();CL.start()}
+addEventListener('pagehide',()=>{if(S.mode!=='title')save()});
 const hot=window.claude?.hot;C2.init({put,yen,man,loanUI});C3.init({put,yen,man,loanUI});hot?.snapshot?.(()=>BASE||S);hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script></body></html>

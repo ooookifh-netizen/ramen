@@ -2,11 +2,11 @@
 /*LG*/
 /* 会社の価値（点）＝（1日の営業利益×30日分 ＋ 純資産 ＋ 店舗数×10万円）÷1万円 */
 const sumTo=(c,l)=>c.slice(0,l).reduce((a,b)=>a+b,0);
-function company(){const s=BASE||S,ch=s.ch||1,eq=(ch===2?s.c.st.map((x,k)=>k===s.c.m?s.up:x.up):[s.up]).reduce((t,u)=>t+['noodle','ticket','dish','seat','sign'].reduce((a,k)=>a+sumTo(U[k].c,u[k]),0),0)*.5;
+function company(){const s=BASE||S,ch=s.vis?3:s.ch||1,eq=(ch===2?s.c.st.map((x,k)=>k===s.c.m?s.up:x.up):[s.up]).reduce((t,u)=>t+['noodle','ticket','dish','seat','sign'].reduce((a,k)=>a+sumTo(U[k].c,u[k]),0),0)*.5;
  const p=s.pr3?.ch===ch&&s.pr3.a.length?s.pr3.a.reduce((a,b)=>a+b,0)/s.pr3.a.length:0,st=ch===3?s.h.reg.reduce((a,g)=>a+g.n,0):ch===2?s.c.st.length:1,as=s.money-(s.loan||0)+eq;
  return{val:Math.round(cl((Math.max(0,p)*30+Math.max(0,as)+st*1e5)/1e4,0,1e9)),pr:Math.round(cl(p,-1e11,1e11)),st:Math.min(5000,st),as:Math.round(cl(as,-1e13,1e13)),ch,d:ch===3?s.h.m:ch===2?s.c.day:s.day}}
 /* 決算のたびに、直近3回の1日あたり利益を覚える（3章は月の利益を30で割る） */
-function settle(){const s=BASE||S,ch=s.ch||1,L=ch===3?s.h.last:ch===2?s.c.last:s.last;if(!L)return false;const k=ch+'-'+(ch===3?L.m:L.day),v=ch===3?L.sum/30:ch===2?L.sum:L.pr;if(s.pr3?.k===k)return false;const a=s.pr3?.ch===ch?s.pr3.a:[];s.pr3={k,ch,a:[...a,v].slice(-3)};return true}
+function settle(){const s=BASE||S;if(s.vis)return false;const ch=s.ch||1,L=ch===3?s.h.last:ch===2?s.c.last:s.last;if(!L)return false;const k=ch+'-'+(ch===3?L.m:L.day),v=ch===3?L.sum/30:ch===2?L.sum:L.pr;if(s.pr3?.k===k)return false;const a=s.pr3?.ch===ch?s.pr3.a:[];s.pr3={k,ch,a:[...a,v].slice(-3)};return true}
 /*/LG*/
 const FR=(()=>{const el=i=>document.getElementById(i),esc=DY.esc,get=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 let G=get('ramen-groups',[]),cur=G[0]?.id||'',tab='co',scope='g',msg='',busy=false,rows=null,day=null,add=false,inv=null,sent=0,f={n:'',g:'',no:''};

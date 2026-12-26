@@ -1,5 +1,5 @@
 /* 更新ボタン：version.json の番号が今の版より新しければ知らせ、押すと記録を保存して読み直す */
-const UP=(()=>{const VER='2.8.1',FILES=['./','index.html','extra.js','sound.js','story.js','ch2.js','ch3.js','daily.js','floor.js','friends.js','stores.js','rival.js','plus.js','home.js','guide.js','cloud.js','update.js'];let latest=VER,st='',last=0;
+const UP=(()=>{const VER='2.9',FILES=['./','index.html','extra.js','sound.js','story.js','ch2.js','ch3.js','daily.js','floor.js','friends.js','stores.js','rival.js','plus.js','home.js','guide.js','cloud.js','update.js'];let latest=VER,st='',last=0;
 const newer=(a,b)=>{const p=a.split('.').map(Number),q=b.split('.').map(Number);for(let i=0;i<Math.max(p.length,q.length);i++)if((p[i]||0)!==(q[i]||0))return(p[i]||0)>(q[i]||0);return false};
 async function check(show){last=Date.now();if(show)st='確認中…';try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const v=String((await r.json()).v||'');if(/^\d+(\.\d+)*$/.test(v))latest=v;if(show)st=newer(latest,VER)?'':'最新の版です'}catch{if(show)st='確認できませんでした'}}
 async function apply(save){st='更新中…';save();try{await Promise.all(FILES.map(f=>fetch(f,{cache:'reload'}).catch(()=>{})))}catch{}location.reload()}

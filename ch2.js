@@ -87,7 +87,7 @@ function init(h){H=h;const st=document.createElement('style');st.textContent=`
 const stat=m=>`速さ${m.sp}　味${m.ta}　人望${m.pe}${TY[m.fav]&&m.fav!=='hon'?'<br>得意：'+TY[m.fav].n:''}`;
 const cands=(i,act,l,cost)=>S.c.cand.map((m,k)=>`<div class="mg">${H.man(m,0)}<div><b>${m.n}</b><br>${stat(m)}</div><button data-c2="${act}" data-i="${i}" data-v="${k}" ${S.money<cost?'disabled':''}>${l}</button></div>`).join('');
 let openD=false;
-function draw(){const c=S.c,y=H.yen;el('rep').textContent=Math.round(c.st.reduce((a,s)=>a+s.rep,0)/c.st.length);el('day').textContent=c.day+'日目・'+c.st.length+'店';el('clock').firstChild.style.width=c.t/D2*100+'%';
+function draw(){const c=S.c,y=H.yen;setT('rep',Math.round(c.st.reduce((a,s)=>a+s.rep,0)/c.st.length));setT('day',c.day+'日目・'+c.st.length+'店');clk(c.t/D2*100);
  if(held)return;
  H.put('pins',LOT.map((l,i)=>{const s=store(i),t=s?trouble(s):[];return`<button class="pin ${s||isK(i)?'':'lot'} ${t.length?'bad':''} ${c.sel===i?'on':''}" style="left:${l.x}%;top:${l.y}%" data-c2="sel" data-i="${i}">${t.length?`<em>${t[0]}</em>`:''}${s?shop(t.length,s.food<=0):isK(i)?shop(0).replaceAll('#d93a26','#2c2733').replaceAll('#6b3420','#111').replaceAll('#ffce7a','#8a8494'):''}${isK(i)?'黒田の店':l.n}</button>`}).join(''));
  const e=c.ev,yd=c.last?`きのうの会社の利益：${y(c.last.sum)}`:'空き地を選ぶと、出店できます。';

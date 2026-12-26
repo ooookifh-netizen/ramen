@@ -21,3 +21,6 @@ function met(x){const r=x.reg,R=RGL[r];if(x.miss){fx('say',R.n+'は、いつも�
 const SIGC=3;
 function makeSig(o,n){n=String(n||'').trim().slice(0,12);if(!n||S.rp<SIGC||!soups().includes(o[1]))return false;S.rp-=SIGC;S.sig={o:[...o],n};return true}
 /*/LX*/
+
+/* 上の数字は、変わったときだけ書き直す(1〜3章で共通) */
+const setT=(id,v)=>{const e=document.getElementById(id);v=String(v);if(e._t!==v){e._t=v;e.textContent=v}},clk=p=>{const e=document.getElementById('clock').firstChild,v='scaleX('+(Math.max(0,Math.min(100,p))/100).toFixed(3)+')';if(e._t!==v){e._t=v;e.style.transform=v}};

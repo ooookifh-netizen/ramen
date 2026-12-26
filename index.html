@@ -20,7 +20,7 @@ h1,h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;line-height:1.15;
 #hud{position:sticky;top:0;z-index:10;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;padding:8px 16px;background:var(--deep);max-width:1240px;margin:auto}
 #hud div{font-size:13px;white-space:nowrap}#hud b{font-size:19px;font-weight:900;margin-left:5px;font-variant-numeric:tabular-nums}
 #hud .neg{color:#ff8d78}#hud button{margin-left:auto;background:var(--wood);border-radius:22px;min-height:44px;padding:0 16px;font-weight:700}
-#clock{height:6px;background:#0a2140}#clock i{display:block;height:100%;width:0;background:var(--glow)}
+#clock{height:6px;background:#0a2140}#clock i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 0;background:var(--glow)}
 @media(max-width:600px){#hud{gap:0 10px;padding:4px 10px}#hud div{font-size:12px}#hud b{font-size:15px;margin-left:3px}#hud button{padding:0 10px;font-size:13px}}
 </style>
 <div id="home" hidden></div>
@@ -187,18 +187,18 @@ function borrow(part){const room=loanMax()-(S.loan||0),a=part===1?man(room):Math
 function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Math.ceil(l*part)));if(a<=0||S.money<a)return false;S.loan=l-a;S.money-=a;return true}
 /*/L*/
 </script>
-<script src="extra.js?v=2.2"></script>
-<script src="sound.js?v=2.2"></script>
-<script src="story.js?v=2.2"></script>
-<script src="ch2.js?v=2.2"></script>
-<script src="ch3.js?v=2.2"></script>
-<script src="daily.js?v=2.2"></script>
-<script src="floor.js?v=2.2"></script>
-<script src="stores.js?v=2.2"></script><script src="rival.js?v=2.2"></script>
-<script src="friends.js?v=2.2"></script>
-<script src="home.js?v=2.2"></script>
-<script src="guide.js?v=2.2"></script>
-<script src="update.js?v=2.2"></script>
+<script src="extra.js?v=2.3"></script>
+<script src="sound.js?v=2.3"></script>
+<script src="story.js?v=2.3"></script>
+<script src="ch2.js?v=2.3"></script>
+<script src="ch3.js?v=2.3"></script>
+<script src="daily.js?v=2.3"></script>
+<script src="floor.js?v=2.3"></script>
+<script src="stores.js?v=2.3"></script><script src="rival.js?v=2.3"></script>
+<script src="friends.js?v=2.3"></script>
+<script src="home.js?v=2.3"></script>
+<script src="guide.js?v=2.3"></script>
+<script src="update.js?v=2.3"></script>
 <script>{
 const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
 const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];
@@ -214,16 +214,18 @@ const mood=(p,m)=>p/m<.35?-1:p/m>.75?1:0;
 const sig={};const put=(id,html)=>{if(sig[id]!==html){sig[id]=html;$(id).innerHTML=html}};
 let pane='st';const PANES=[['st','スタッフ'],['eq','設備'],['ta','味'],['mo','営業'],['re','常連'],['rv','競合']];
 const halt=()=>paused||HM.show();
+/* 画面の幅は、変わったときだけ測り直す(毎回測ると重い) */
+let VW=innerWidth,topK='',shT=0;addEventListener('resize',()=>{VW=innerWidth;topK=''});
 /* 店長になる前だけ、強化中は時間を止める */
-const shopping=()=>tab==='s'&&!S.boss&&S.ch!==3&&!BASE&&innerWidth<900;
+const shopping=()=>tab==='s'&&!S.boss&&S.ch!==3&&!BASE&&VW<900;
 let tab='k',paused=false,news='',newsT=0,seatFor=null;
 fx=(k,a,b,t)=>{if(BG)return;SND.play({clean:'clean',say:'news',pay:t?'pay':'auto',rp:'up',vip:'up',vipno:'tap',cut:'lost',lost:'lost',angry:'lost'}[k],Math.min(12,S.combo||0));if(k==='say'){news=a;newsT=3.5;return}if(FL())return;const m={pay:'+'+b+(t?'（チップ'+t+'）':''),rp:'レシピ +1',vip:'食通が大満足！ レシピ +3',vipno:'食通は普通の顔だ',cut:'コンボが途切れた',lost:'列の客が帰った',angry:'怒って帰った'}[k];
  const e=document.createElement('b');e.textContent=m;const w=$('scene').clientWidth,r=k==='lost'?{x:20,y:250}:{x:Math.min(w-150,Math.max(8,w/2+(a-2.5)*Math.min(640,w-32)/6-36)),y:k==='rp'?150:120};e.style.left=r.x+'px';e.style.top=r.y+'px';if(k==='lost'||k==='angry')e.style.color='#ffb3a3';$('fx').append(e);setTimeout(()=>e.remove(),1200)};
 function draw(){document.body.classList.toggle('n2',S.ch===2);document.body.classList.toggle('ch3',S.ch===3);document.body.classList.toggle('help',!!BASE);document.body.classList.toggle('fl',FL());if(FL())migrate();put('ctl',FV.ctl());$('upd').hidden=!UP.has();put('upd',UP.label());HM.draw(put);TU.draw(put);
- $('money').textContent=yen(S.money);$('money').className=S.money<0?'neg':'';$('rep').textContent=Math.round(S.rep);$('rp').textContent=S.rp;$('day').textContent=S.day+'日目';$('clock').firstChild.style.width=Math.min(100,S.t/(FL()?hoursOf(S.hr)*HOUR:DAY)*100)+'%';
- if(N2()){$('day').textContent=S.c.day+'日目・'+S.c.st.length+'店';put('stb',NV.bar())}
+ $('money').className=S.money<0?'neg':'';if(S.ch!==3){setT('money',yen(S.money));setT('rep',Math.round(S.rep));setT('rp',S.rp);if(!N2()&&!BASE)setT('day',S.day+'日目');if(!BASE)clk(S.t/(FL()?hoursOf(S.hr)*HOUR:DAY)*100)}
+ if(N2()){setT('day',S.c.day+'日目・'+S.c.st.length+'店');put('stb',NV.bar())}
  if(S.ch===3){C3.draw();$('pause').textContent=paused?'再開':'一時停止';return modal()}
- if(BASE){$('day').textContent='残り'+Math.ceil(S.help)+'秒';$('clock').firstChild.style.width=S.help/(S.hm||30)*100+'%'}
+ if(BASE){setT('day','残り'+Math.ceil(S.help)+'秒');clk(S.help/(S.hm||30)*100)}
  const a=FL()?actF():act(),n=seatsN();let cooking=0;
  if(FL()){FV.info(put);cooking=F?F.a.some(a=>a.w&&a.act==='cook'):0}else{
  put('seats',S.seats.slice(0,n).map((x,i)=>{const on=x.s==='sit'||x.s==='ready'||x.s==='dirty';
@@ -244,12 +246,14 @@ function draw(){document.body.classList.toggle('n2',S.ch===2);document.body.clas
  const row=(l,r,cs)=>'<div>'+l.map((x,i)=>r===1&&!soups().includes(i)?'':`<button data-r="${r}" data-v="${i}" class="${a&&a.k===r?'':'off'}"><i style="background:${cs[i]}"></i>${x}</button>`).join('')+'</div>';
  put('picks',row(N,0,['#fff1b8','#ffd04f'])+row(SP,1,SC)+row(T,2,['#e59a7c','#ff9d1e','#4f9a3a','#1d3029']));
  const ups=(o,l,cur,u)=>Object.entries(o).map(([k,x])=>{const c=x.c[l[k]];const can=c!==undefined&&cur>=c;return`<div class="up ${can?'can':''}"><div>${can?'<em>強化できます</em>':''}<strong>${x.n}</strong>　Lv.${l[k]}<small>${x.d}${x.w?`（日給${x.w}円から。毎日成長する）${l[k]?crewOf(k).map(p=>`<br>${p.n}：${TR[p.t].n}、速さ${Math.round(p.sp*100)}%、日給${yen(Math.round(p.pay*x.w/10)*10)}`).join(''):''}`:''}</small></div><button data-buy="${k}" ${c===undefined||cur<c?'disabled':''}>${c===undefined?'最大':u(c)}</button></div>`}).join('');
- put('stp',N2()?NV.top(yen):'');if(S.tut===8||pane==='rv'&&!N2())pane='st';if(N2())initR();put('rvp',RV.pane(yen));document.querySelectorAll('#shop [data-pane]').forEach(e=>e.hidden=e.dataset.pane!==pane);$('stabs').style.top=(innerWidth<900?$('tabs').getBoundingClientRect().height+52:52)+'px';put('revp',FV.revUI());put('staffp',FV.staffUI(yen));put('hrsp',FV.hrUI());put('ups',ups({noodle:U.noodle,ticket:U.ticket,dish:U.dish,seat:U.seat,sign:U.sign},S.up,S.money,yen));put('recs',ups(R,S.rec,S.rp,c=>'レシピ '+c));{const cn=id=>document.querySelectorAll(`#${id} .can`).length,B={st:FV.alerts(),eq:cn('ups'),ta:cn('recs'),rv:0},rvn=N2()&&openR(S,st0())?1:0,bg=(n,r,t)=>n?`<span class="bdg ${r?'r':''}" aria-label="${t}${n}件">${r?'!':''}${n}</span>`:'';put('stabs',PANES.filter(p=>p[0]!=='rv'||N2()).map(([k,l])=>`<button role="tab" data-pn="${k}" aria-selected="${k===pane}" class="${k===pane?'on':''}">${l}${k==='rv'?bg(rvn,1,'相手の動き'):bg(B[k],k==='st',k==='st'?'異常':'強化できる')}</button>`).join(''));put('tabS','強化する'+bg(B.st+rvn,1,'異常')+bg(B.eq+B.ta,0,'強化できる'))}
+ put('stp',N2()?NV.top(yen):'');if(S.tut===8||pane==='rv'&&!N2())pane='st';if(N2())initR();
+ /* 強化の画面が見えていない間は、件数の表示だけ0.6秒ごとに直す */
+ if(VW>=900||tab==='s'||performance.now()-shT>600){shT=performance.now();put('rvp',RV.pane(yen));document.querySelectorAll('#shop [data-pane]').forEach(e=>e.hidden=e.dataset.pane!==pane);{const k=VW+tab;if(topK!==k){topK=k;$('stabs').style.top=(VW<900?$('tabs').getBoundingClientRect().height+52:52)+'px'}}put('revp',FV.revUI());put('staffp',FV.staffUI(yen));put('hrsp',FV.hrUI());put('ups',ups({noodle:U.noodle,ticket:U.ticket,dish:U.dish,seat:U.seat,sign:U.sign},S.up,S.money,yen));put('recs',ups(R,S.rec,S.rp,c=>'レシピ '+c));{const cn=id=>document.querySelectorAll(`#${id} .can`).length,B={st:FV.alerts(),eq:cn('ups'),ta:cn('recs'),rv:0},rvn=N2()&&openR(S,st0())?1:0,bg=(n,r,t)=>n?`<span class="bdg ${r?'r':''}" aria-label="${t}${n}件">${r?'!':''}${n}</span>`:'';put('stabs',PANES.filter(p=>p[0]!=='rv'||N2()).map(([k,l])=>`<button role="tab" data-pn="${k}" aria-selected="${k===pane}" class="${k===pane?'on':''}">${l}${k==='rv'?bg(rvn,1,'相手の動き'):bg(B[k],k==='st',k==='st'?'異常':'強化できる')}</button>`).join(''));put('tabS','強化する'+bg(B.st+rvn,1,'異常')+bg(B.eq+B.ta,0,'強化できる'))}
  put('goal',N2()?NV.goal(yen):S.clear?'1章クリア済み。このまま店を育てられます。<br><button data-go="ch2" style="background:var(--cream);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;margin-top:6px;font-weight:900">2章へ進む</button>':S.boss?`1章の目標：大型店（30席）にして、2号店の開店資金をためる<br>今の店：${sz().n}（${sz().seats}席）<br>${yen(Math.max(0,own1()))}／${yen(FUND)}（借りたお金は数えません）`:`最初の目標：店長になる<br>4つの自動化をそろえましょう（今 ${AUTO4.filter(k=>S.up[k]).length}／4）<br>${AUTO4.map(k=>(S.up[k]?'済 ':'未 ')+U[k].n).join('　')}`);
- put('loan',loanUI(yen,'日'));put('regb',regUI());if(sig.sigb!==sigUI()){put('sigb',sigUI());$('signame').value=sg.n}
+ put('loan',loanUI(yen,'日'));put('regb',regUI());if(sig.sigb!==sigUI()){put('sigb',sigUI());$('signame').value=sg.n}}
  const nw=S.ev?(S.ev.k==='tv'?'テレビ局が取材したいそうです。<div><button data-ans="0">受ける（客が殺到）</button><button data-ans="1">断る（評判が少し上がる）</button></div>':'食材の匂いが少しおかしい。食中毒の疑いがあります。<div><button data-ans="0">全部入れ替える</button><button data-ans="1">このまま使う</button></div>'):newsT>0?news:'';
  $('news').hidden=!nw;put('news',nw);
- $('pause').textContent=paused?'再開':'一時停止';const tb=document.querySelector('#tabs [data-tab=k]');tb.textContent=tab!=='s'||innerWidth>=900?'厨房':shopping()?'厨房に戻る（停止中）':'厨房に戻る';modal()}
+ $('pause').textContent=paused?'再開':'一時停止';const tb=document.querySelector('#tabs [data-tab=k]');tb.textContent=tab!=='s'||VW>=900?'厨房':shopping()?'厨房に戻る（停止中）':'厨房に戻る';modal()}
 const warn=()=>S.red?`<p class="warn">所持金がマイナスです。あと${3-S.red}日続くと倒産します。</p>`:'';
 function modal(){const m=S.mode;let h='';const L=S.last;
  if(m==='title')h=`${bowl([1,0,1])}<h1>深夜のラーメン屋</h1><p>注文を聞いて、作って、配って、片付ける。小さな屋台を、全国一のラーメン会社に育てましょう。</p><p><b>初めての方は、手順を見ながら始めるのがおすすめです。</b>1杯の作り方から、順番に案内します。</p><button data-tu="start">手順を見ながら始める</button><button data-go="play">すぐに始める</button><button data-hm="home" class="sk">ホームに戻る</button>`;
@@ -329,7 +333,7 @@ function loop(){const now=performance.now(),dt=Math.min(.25,(now-last)/1000);las
  else if(S.mode==='play'&&!halt()&&!shopping()){tick(dt);newsT-=dt;if(BASE&&(S.help-=dt)<=0)S.daily?DY.end():helped()}else if((S.mode==='ledger'||S.mode==='ledger2')&&!halt()&&(wait+=dt)>(N2()?9:6)){S.mode='play';wait=0}
  if((sv+=dt)>3&&S.mode!=='title'){sv=0;save()}draw()}
 /* 店内はなめらかに動かすため、描画のたびに進める */
-FV.init();let fl0=0;function fframe(now){const dt=Math.min(.1,(now-fl0)/1000);fl0=now;if(FL()&&!document.hidden){if(S.mode==='play'&&!halt()&&!shopping())for(let i=times();i>0&&S.mode==='play';i--){N2()?tickN(dt):tickF(dt);TU.hold()}if(!F||F.own!==S||F.z!==S.up.seat)build();FV.render()}requestAnimationFrame(fframe)}requestAnimationFrame(fframe);
+FV.init();let fl0=0,rd0=0;function fframe(now){const dt=Math.min(.1,(now-fl0)/1000);fl0=now;if(FL()&&!document.hidden){if(S.mode==='play'&&!halt()&&!shopping()){/* 倍速でも、1回0.1秒までにまとめて進める */const T=dt*times(),n=Math.ceil(T/.1);for(let i=0;i<n&&S.mode==='play';i++){N2()?tickN(T/n):tickF(T/n);TU.hold()}}const nb=!F||F.own!==S||F.z!==S.up.seat;if(nb)build();/* 決算などの画面の裏は、描き直さない */if(nb||S.mode==='play'&&!HM.show()||now-rd0>500){rd0=now;FV.render()}}requestAnimationFrame(fframe)}requestAnimationFrame(fframe);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.mode!=='title')save()}else{back();last=performance.now()}});
 function start(d){let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(s&&s.v===1){S={...fresh(),...s};if(S.mode==='reset'||S.mode==='intro2'||S.mode==='intro3')S.mode='play';/* ホームから開くページで保存されたときは、もとの場面に戻す */for(let n=0;n<5;n++){const m={set:S.hb,how:S.hb,mv:S.hb,fr:S.fb,rk:S.fb,dintro:S.db,dend:S.db,hire:'play',card:S.back};if(!(S.mode in m))break;S.mode=m[S.mode]||'play'}convertN();convert3();if(S.ch===2&&S.c.cur!==S.c.m)mount(S.c.cur);back()}

@@ -116,7 +116,7 @@ function render3(){const h=S.h,r=Math.min(2.5,(cv.clientWidth||360)/360*(window.
  if(h.done){const b=BX[h.done.k];cx.globalAlpha=Math.min(1,h.done.t);txt('完成！',b.x+b.w/2,b.y+54-(3-h.done.t)*6,'#ffe08a',20);cx.globalAlpha=1}})}
 let lt=0;function frame(now){const dt=Math.min(.1,(now-lt)/1000);lt=now;if(S.ch===3&&S.h.v===2&&view==='hq'&&!document.hidden&&!HM.show()&&!BASE){if(S.mode==='play')anim(dt);render3()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 const lv=p=>(Math.round(p*10)/10).toFixed(1);
-function draw(){const h=S.h,own=h.reg.filter(g=>g.n),n=stores3();el('money').textContent=Y(S.money);el('rep').textContent=Math.round(own.reduce((a,g)=>a+g.fame,0)/own.length);el('day').textContent=h.m+'か月目・'+n+'店';el('clock').firstChild.style.width=h.t/D3*100+'%';if(held)return;
+function draw(){const h=S.h,own=h.reg.filter(g=>g.n),n=stores3();setT('money',Y(S.money));setT('rep',Math.round(own.reduce((a,g)=>a+g.fame,0)/own.length));setT('day',h.m+'か月目・'+n+'店');clk(h.t/D3*100);if(held)return;
  const pc=i=>Math.round(h.reg[i].share*100);
  el('jp').hidden=view!=='jp';el('hqv').hidden=view!=='hq';document.querySelectorAll('#t3 button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
  if(view==='jp')H.put('jp',`<svg class="m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${PT.map((d,i)=>`<path d="${d}" class="${rank1(i)?'top':h.reg[i].n?'own':''} ${h.sel===i?'on':''}"/>`).join('')}</svg><p>シェア1位<b>${firsts()}／8</b></p>${RG.map((g,i)=>`<button data-c3="sel" data-i="${i}" style="left:${g.x}%;top:${g.y}%">${g.n}<b>${h.reg[i].n?pc(i)+'%':'未進出'}</b></button>`).join('')}`);

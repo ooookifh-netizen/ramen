@@ -106,8 +106,8 @@ function draw(){const c=S.c,y=H.yen;el('rep').textContent=Math.round(c.st.reduce
 function modal(m){const y=H.yen;
  if(m==='intro2')return`<svg viewBox="0 0 44 40" style="width:110px">${shop().replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><h1>2章 チェーン化</h1><p>今の店を<b>本店</b>にして、街に店を増やします。地図の空き地を選び、店長を決めると開店します。</p><p>困った店は赤く光ります。食材・店員・味の世話をし、いよいよ危ないときは<b>助っ人</b>として厨房に入りましょう。</p><p>店が${SHUT}日続けて赤字だと閉店、会社の所持金が3日続けてマイナスだと倒産です。</p><p>1章で5話まで進めた常連客は、この先で力になってくれます（今 <b>${pals()}／4人</b>）。先に1章で親しくなることもできます。</p><button data-c2="begin">2章を始める</button><button data-go="play">1章に戻る</button>`;
  if(m==='helped'){const r=S.res;return`<h2>助っ人おつかれさま</h2><p>${LOT[r.i].n}店で${r.n}杯売りました。</p><dl><dt>もうけ</dt><dd>${y(r.gain)}</dd><dt>評判</dt><dd>+${r.up}</dd>${r.rp?`<dt>レシピ</dt><dd>+${r.rp}</dd>`:''}</dl><p>食材も補充しました。</p><button data-go="play">会社に戻る</button>`}
- if(m==='clear2')return`<h1>2章クリア</h1><p>${S.c.day-1}日目、${S.c.st.length}店舗すべてが黒字になりました。いよいよ全国へ。</p><button data-go="ch3">3章へ進む</button><button data-go="play">この会社を続ける</button><button data-card="1" style="background:#c9822c">結果カードを作る</button>`;
- if(m==='bust2')return`<h1>倒産</h1><p>会社の支払いが3日続けてできず、チェーンは解散しました。${S.c.day-1}日間の経営でした。</p><button data-c2="again">2章の最初からやり直す</button><button data-card="1" style="background:#c9822c">結果カードを作る</button>`;
+ if(m==='clear2')return`<h1>2章クリア</h1><p>${S.c.day-1}日目、${S.c.st.length}店舗すべてが黒字になりました。いよいよ全国へ。</p><button data-go="ch3">3章へ進む</button><button data-go="play">この会社を続ける</button><button data-card="1" style="background:#2f6fbe">結果カードを作る</button>`;
+ if(m==='bust2')return`<h1>倒産</h1><p>会社の支払いが3日続けてできず、チェーンは解散しました。${S.c.day-1}日間の経営でした。</p><button data-c2="again">2章の最初からやり直す</button><button data-card="1" style="background:#2f6fbe">結果カードを作る</button>`;
  return''}
 function click(d){const k=d.c2,i=+d.i,v=d.v;
  if(k==='begin')begin2();else if(k==='again'){const b=JSON.parse(S.start2);S={...fresh(),...b};begin2()}

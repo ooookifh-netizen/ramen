@@ -1,60 +1,75 @@
-/* 3章「本社経営」。1か月=40秒、金額は月単位 */
+/* 3章「本社経営」。本社で社員が企画を進め、全国へ店を広げる。1か月=40秒、金額は月単位 */
 /*L3*/
 const D3=40,BF=['醤油','味噌','塩','豚骨'];
 const RG=[['北海道',9,1,3,'雪国軒',80,9],['東北',10,0,2,'北の麺蔵',77,43],['関東',36,0,0,'麺帝国',78,66],['中部',22,1,1,'金鯱らーめん',53,59],['近畿',25,2,1,'浪花麺閣',41,76],['中国',12,0,2,'瀬戸内家',21,62],['四国',7,2,3,'渦潮軒',33,91],['九州',17,3,3,'火の国屋',9,82]].map(a=>({n:a[0],mk:a[1],like:a[2],far:a[3],rv:a[4],x:a[5],y:a[6]}));
-const DP={dev:{n:'商品開発',d:'力を入れた味の商品が、強くなる',c:9e6},ad:{n:'広告',d:'重点地方の知名度が上がる',c:8e6},log:{n:'物流',d:'遠い地方にも品切れなく届く',c:8e6},hr:{n:'人事',d:'店員が育ち、出店が速くなり、不祥事が減る',c:1e7}},DK=Object.keys(DP);
-const PO={save:{n:'節約',r:.06,k:Infinity},keep:{n:'守り',r:.1,k:2},push:{n:'攻め',r:.15,k:1.1}};
-const AI=8e7,CHIEF=4e5,HQ=1e6;
+/* 部屋：向いている能力 st、1人で進めたときの秒数 s */
+const RM={dev:{n:'商品開発',st:'ca',sn:'丁寧さ',s:27},ad:{n:'広告',st:'ch',sn:'愛嬌',s:23},log:{n:'物流',st:'sp',sn:'速さ',s:27},hr:{n:'人事',st:'lo',sn:'お店愛',s:23}},DK=Object.keys(RM);
+const PO={save:{n:'出店しない',k:Infinity},keep:{n:'慎重に出店',k:2},push:{n:'どんどん出店',k:1.1}},CAPR=[0,2,3,4],ROOMC=[0,0,8e6,2e7],HQ=1e6;
 const WD=[['台北',3e8,1],['バンコク',4e8,3],['シンガポール',6e8,2],['ロンドン',9e8,0],['パリ',12e8,1],['ニューヨーク',18e8,3]].map(a=>({n:a[0],c:a[1],like:a[2]}));
-function begin3(){const b={money:S.money,rep:S.rep,rp:S.rp,up:S.up,rec:S.rec,tot:S.tot,loan:S.loan,leg:S.leg,fast:S.fast,boss:S.boss,c:S.c,sig:S.sig,regs:S.regs,best:S.best,log:S.log,seen:S.seen,path:S.path,mio:S.mio,bread:S.bread};S.start3=JSON.stringify(b);const n=Math.max(10,S.c.st.length),t=S.rec.taste*.2;S.ch=3;S.mode='play';reset3();S.red=0;S.money+=1.5e7;
- S.h={m:1,t:0,reg:RG.map((g,i)=>({n:i===2?n:0,fame:i===2?55:i===1||i===3?12:4,sup:50,rv:g.mk*.56,boost:0,sale:0,share:0,sold:0})),prod:[2+t,S.rec.miso?1.4+t:.8,.8+t,S.rec.ton?1.4+t:.8],pt:{dev:3,ad:3,log:2,hr:2},sc:{dev:45,ad:45,log:45,hr:45},po:'keep',ch:{dev:0,ad:0,log:0,hr:0},ai:0,dev:0,foc:2,q:[],sel:2,ev:null,evT:75,news:'',nt:0,last:null,sales:2.2e7,acc:0,cool:0,clear:false,w:WD.map(()=>0)}}
+const emp=(x,room)=>({n:x.n,t:x.t||'norm',sp:x.sp,ca:x.ca,ch:x.ch,lo:x.lo,id:Math.floor(Math.random()*9999),room});
+const grad=()=>{const v=()=>Math.round(30+Math.random()*35);return emp({n:rnd(BN),sp:v(),ca:v(),ch:v(),lo:v()},'')};
+const tot=x=>x.sp+x.ca+x.ch+x.lo;
+/* 店のスタッフを本社の候補にする（上位12人） */
+function pool3(){const c=S.c;if(!c||c.v!==2)return[];return c.st.flatMap((s,k)=>{const f=k===c.m?S.staff:s.staff;return[...f.cook,...f.hall]}).filter(x=>x.lo!==undefined).sort((a,b)=>tot(b)-tot(a)).slice(0,12).map(x=>({...emp(x,''),old:1}))}
+function staff3(h){h.pool=pool3();h.emp=[];for(const k of DK){const l=h.pool.sort((a,b)=>b[RM[k].st]-a[RM[k].st]);const x=l.shift()||grad();x.room=k;h.emp.push(x)}h.new=[grad(),grad(),grad()];h.rm=Object.fromEntries(DK.map(k=>[k,{lv:1,p:null}]));h.help='dev'}
+function begin3(){const b={money:S.money,rep:S.rep,rp:S.rp,up:S.up,rec:S.rec,tot:S.tot,loan:S.loan,leg:S.leg,fast:S.fast,boss:S.boss,sig:S.sig,regs:S.regs,best:S.best,log:S.log,seen:S.seen,path:S.path,mio:S.mio,bread:S.bread,day:S.day,staff:S.staff,fv:S.fv,hr:S.hr,hn:S.hn,c:S.c};S.start3=JSON.stringify(b);const n=Math.max(10,S.c.st.length),t=S.rec.taste*.2;S.ch=3;S.mode='play';reset3();S.red=0;S.money+=1.5e7;
+ S.h={v:2,m:1,t:0,reg:RG.map((g,i)=>({n:i===2?n:0,fame:i===2?55:i===1||i===3?12:4,sup:50,net:i===2?1:0,rv:g.mk*.56,boost:0,sale:0,share:0,sold:0})),prod:[2+t,S.rec.miso?1.4+t:.8,.8+t,S.rec.ton?1.4+t:.8],tr:45,disc:0,po:'keep',q:[],sel:2,ev:null,evT:75,news:'',nt:0,last:null,sales:2.2e7,acc:0,clear:false,w:WD.map(()=>0)};staff3(S.h)}
+/* 以前の3章のデータを引き継ぐ。部長がいた部屋は、社員1人を部長にする */
+function convert3(){const h=S.h;if(S.ch!==3||h.v===2)return;const c=h.ch||{};h.v=2;h.tr=h.sc?.hr??45;h.disc=0;h.reg.forEach((g,i)=>g.net=g.n?Math.max(1,3-RG[i].far+(g.sup>60?2:0)):0);if(!PO[h.po])h.po='keep';staff3(h);for(const k of DK)if(c[k])h.emp.find(x=>x.room===k).mg=1;h.ev=null}
 const say3=(m,t=6)=>{S.h.news=m;S.h.nt=t},stores3=()=>S.h.reg.reduce((a,g)=>a+g.n,0);
-const open3=i=>{const g=S.h.reg[i],n=g.n+S.h.q.filter(q=>q.i===i).length;return Math.round((3.6e6+RG[i].far*3e5)*(n?1:1.6)*(1+.012*stores3())*pm('op3')/1e5)*1e5};
-const attr=i=>{const h=S.h,g=h.reg[i];return(.5+.14*h.prod[RG[i].like])*(.45+.75*g.fame/100)*(.55+.45*g.sup/100)*(.85+.3*h.sc.hr/100)*pm('at')};
-const budget=()=>Math.round(S.h.sales*PO[S.h.po].r/1e4)*1e4;
-const fix3=()=>stores3()*4.4e5+HQ+DK.filter(k=>S.h.ch[k]).length*CHIEF;
-const due3=()=>fix3()+budget()+interest();
+const open3=i=>{const g=S.h.reg[i],n=g.n+S.h.q.filter(q=>q.i===i).length;return Math.round((3.6e6+RG[i].far*3e5)*(n?1:1.6)*(1+.012*stores3())*pm('op3')*(S.h.disc>0?.75:1)/1e5)*1e5};
+const attr=i=>{const h=S.h,g=h.reg[i];return(.5+.14*h.prod[RG[i].like])*(.45+.75*g.fame/100)*(.55+.45*g.sup/100)*(.85+.3*h.tr/100)*pm('at')};
+const inR=k=>S.h.emp.filter(x=>x.room===k),chief=k=>inR(k).find(x=>x.mg),pay3=x=>Math.round((1.8e5+tot(x)*900+(x.mg?1.5e5:0))/1e4)*1e4;
+const fix3=()=>stores3()*4.4e5+HQ+S.h.emp.reduce((a,x)=>a+pay3(x),0),due3=()=>fix3()+interest();
 const short3=()=>S.money+S.h.sales*.45*(1-S.h.t/D3)<due3();
-const need=()=>1.6e5+stores3()*3.2e4;
-const aim=k=>100*(1-Math.exp(-budget()*S.h.pt[k]/10/need()*1.05));
-const rank1=i=>{const h=S.h,g=h.reg[i];return g.n>0&&g.n*attr(i)>g.rv};
-const firsts=()=>S.h.reg.filter((g,i)=>rank1(i)).length;
-function move3(k,d){const p=S.h.pt;if(d>0){if(DK.reduce((a,x)=>a+p[x],0)>=10)return false;p[k]++}else if(p[k]>0)p[k]--;return true}
-function build3(i){const h=S.h,c=open3(i);if(h.q.length>=6||S.money<c)return false;S.money-=c;h.q.push({i,t:1});return true}
-function boost3(i){const h=S.h;if(S.money<6e5||h.reg[i].boost>0)return false;S.money-=6e5;h.reg[i].boost=D3*2;return true}
-function train3(){const h=S.h;if(h.cool>0||S.money<8e5)return false;S.money-=8e5;h.sc.hr=Math.min(100,h.sc.hr+14);h.cool=D3;return true}
-function chief3(k){const h=S.h;if(h.ch[k]||S.money<DP[k].c)return false;S.money-=DP[k].c;h.ch[k]=1;return true}
-function ai3(){const h=S.h;if(h.ai||S.money<AI||DK.some(k=>!h.ch[k]))return false;S.money-=AI;h.ai=1;return true}
+const rank1=i=>{const h=S.h,g=h.reg[i];return g.n>0&&g.n*attr(i)>g.rv},firsts=()=>S.h.reg.filter((g,i)=>rank1(i)).length;
+/* 部屋の速さ：人数×能力。部長は2割、社長の応援は1人分 */
+const speed3=k=>{const l=inR(k),s=RM[k].st;return(l.reduce((a,x)=>a+.35+x[s]*.0085,0)*(chief(k)?1.2:1)+(S.h.help===k?1:0))/RM[k].s};
+/* 企画の一覧 */
+const cost3=m=>Math.round((5e5+6e4*Math.max(0,stores3()-10))*m/1e5)*1e5;
+function plans(k){const h=S.h,own=RG.map((_,i)=>i).filter(i=>h.reg[i].n);
+ if(k==='dev')return BF.map((b,i)=>({id:'d'+i,n:`新しい${b}ラーメン`,d:`${b}のレベル ${h.prod[i].toFixed(1)}／5 が上がる`,c:cost3(1),off:h.prod[i]>=4.95,f:()=>{h.prod[i]=Math.min(5,h.prod[i]+.8/(1+h.prod[i]*.22))}}));
+ if(k==='ad')return[...RG.map((g,i)=>({id:'a'+i,n:`${g.n}のCM`,d:`知名度 ${Math.round(h.reg[i].fame)} が30上がる`,c:cost3(1),off:h.reg[i].fame>=97,f:()=>{h.reg[i].fame=Math.min(100,h.reg[i].fame+30)}})),{id:'aa',n:'全国CM',d:'店のある地方すべての知名度が12上がる',c:cost3(2.6),off:own.length<3,f:()=>own.forEach(i=>h.reg[i].fame=Math.min(100,h.reg[i].fame+12))}];
+ if(k==='log')return RG.map((g,i)=>({id:'l'+i,n:`${g.n}の配送網`,d:`配送網 Lv.${h.reg[i].net}／5。品切れが減り、もうけも増える`,c:cost3(1.2),off:h.reg[i].net>=5,f:()=>{h.reg[i].net++}}));
+ return[{id:'h0',n:'全国の店員研修',d:`店員の質 ${Math.round(h.tr)} が22上がる`,c:cost3(1),off:h.tr>=97,f:()=>{h.tr=Math.min(100,h.tr+22)}},{id:'h1',n:'出店チーム',d:'次の4店の出店費用が25%安くなる',c:cost3(1.2),off:h.disc>0,f:()=>{h.disc=4}},{id:'h2',n:'採用イベント',d:'能力の高い新卒の候補が来る',c:cost3(.6),off:false,f:()=>{h.new=[0,1,2].map(()=>{const x=grad();for(const s of['sp','ca','ch','lo'])x[s]=Math.min(100,x[s]+22);return x})}}]}
+function plan3(k,id){const h=S.h,r=h.rm[k],p=plans(k).find(p=>p.id===id);if(!p||p.off||r.p||S.money<p.c)return false;S.money-=p.c;r.p={id,n:p.n,v:0};return true}
+function hire3(from,i,room){const h=S.h,x=h[from][i];if(!x||inR(room).length>=CAPR[h.rm[room].lv]||S.money<pay3(x))return false;S.money-=pay3(x);h[from].splice(i,1);x.room=room;x.mg=0;h.emp.push(x);return true}
+function move3(i,room){const x=S.h.emp[i];if(!x||x.room===room||inR(room).length>=CAPR[S.h.rm[room].lv])return false;x.room=room;x.mg=0;return true}
+function chief3(i){const x=S.h.emp[i],w=x.mg;for(const y of inR(x.room))y.mg=0;x.mg=w?0:1}
+function room3(k){const r=S.h.rm[k],c=ROOMC[r.lv+1];if(!c||S.money<c)return false;S.money-=c;r.lv++;return true}
+function build3(i){const h=S.h,c=open3(i);if(h.q.length>=6||S.money<c)return false;S.money-=c;if(h.disc)h.disc--;h.q.push({i,t:1});return true}
 function world3(i){const h=S.h;if(!h.clear||h.w[i]||h.prod[WD[i].like]<4||S.money<WD[i].c)return false;S.money-=WD[i].c;h.w[i]=1;say3(WD[i].n+'に進出しました');return true}
 function next3(){const g=(S.leg||0)+1;S=fresh();S.leg=g;S.money+=5000*g;S.mode='play'}
 function ans3(a){const h=S.h,e=h.ev;if(!e)return;h.ev=null;h.evT=55+Math.random()*45;const g=h.reg[e.i],n=RG[e.i].n;
  if(e.k==='war'){if(a===0){S.money-=e.p;g.fame=Math.min(100,g.fame+6);say3(n+'で広告を打ち返しました')}else{g.fame*=.72;g.rv*=1.04;say3(n+'で知名度が下がりました')}}
- else if(e.k==='buy'){if(a===0){if(S.money<e.p)say3('お金が足りず、買収は流れました');else{S.money-=e.p;g.n+=e.c;h.sc.hr*=.88;say3(n+'で'+e.c+'店を買収しました。人事が少し混乱しています')}}else say3('買収を見送りました')}
+ else if(e.k==='buy'){if(a===0){if(S.money<e.p)say3('お金が足りず、買収は流れました');else{S.money-=e.p;g.n+=e.c;h.tr*=.88;say3(n+'で'+e.c+'店を買収しました。店員の質が少し下がりました')}}else say3('買収を見送りました')}
  else{const hit=v=>h.reg.forEach(g=>g.fame*=v);if(a===0){S.money-=e.p;hit(.96);say3('誠実な対応が評価され、傷は浅く済みました')}else if(a===1){if(Math.random()<.5)say3('調査の結果を公表し、騒ぎは収まりました');else{hit(.82);say3('対応が遅いと批判され、知名度が下がりました')}}else if(Math.random()<.25)say3('誤解だと分かり、騒ぎは収まりました');else{hit(.66);say3('うその説明だと分かり、信用が大きく落ちました')}}}
-function auto3(){const h=S.h,own=RG.map((_,i)=>i).filter(i=>h.reg[i].n),po=PO[h.po];
- const want=RG.map((g,i)=>i).filter(i=>!rank1(i)).sort((a,b)=>(h.reg[b].n>0)-(h.reg[a].n>0)||RG[a].far-RG[b].far||RG[b].mk-RG[a].mk);
- if(h.ch.dev){const w=[0,0,0,0];own.forEach(i=>w[RG[i].like]+=RG[i].mk);if(want[0]!==undefined)w[RG[want[0]].like]+=8;h.dev=w.map((v,k)=>[v/(1+h.prod[k])**2,k]).sort((a,b)=>b[0]-a[0])[0][1]}
- if(h.ch.ad){const o=own.map(i=>[(100-h.reg[i].fame)*RG[i].mk*(rank1(i)?.5:1),i]).sort((a,b)=>b[0]-a[0])[0];const nx=want.find(i=>!h.reg[i].n);h.foc=nx!==undefined&&o[0]<500?nx:o[1]}
- if(h.ch.log){const i=own.filter(i=>h.reg[i].sup<45&&!h.reg[i].boost)[0];if(i!==undefined&&S.money>due3())boost3(i)}
- if(h.ch.hr){if(h.sc.hr<55&&S.money>due3()*1.2)train3();const i=want[0];if(i!==undefined&&po.k<9&&h.q.length<3&&S.money>open3(i)+due3()*po.k)build3(i)}
- if(h.ai){const s=h.sc,o=DK.map(k=>[s[k]+(k==='log'&&own.some(i=>RG[i].far>1)?-12:0),k]).sort((a,b)=>a[0]-b[0]);if(o[3][0]-o[0][0]>12&&h.pt[o[3][1]]>1){h.pt[o[3][1]]--;h.pt[o[0][1]]++}}}
-function tick3(dt){const h=S.h,x=dt/D3,s=h.sc;h.t+=dt;h.nt-=dt;h.cool=Math.max(0,h.cool-dt);
- for(const k of DK)s[k]+=(aim(k)-s[k])*.55*x;
- h.prod=h.prod.map((p,k)=>Math.max(.5,Math.min(5,p+(k===h.dev?s.dev/100*1.15/(1+p*.3):0)*x-.045*p*x*pm('pd'))));
- h.reg.forEach((g,i)=>{const R=RG[i];g.boost=Math.max(0,g.boost-dt);g.fame=Math.max(0,Math.min(100,g.fame+((i===h.foc?s.ad*.34:s.ad*.03)-g.fame*.05)*x));
-  const to=Math.max(5,Math.min(100,s.log*1.2+28-R.far*13+(g.boost?40:0)));g.sup+=(to-g.sup)*1.4*x;g.rv=Math.min(R.mk*.7,g.rv*(1+.003*x));
+const goalR=()=>RG.map((_,i)=>i).filter(i=>!rank1(i)).sort((a,b)=>(S.h.reg[b].n>0)-(S.h.reg[a].n>0)||RG[a].far-RG[b].far||RG[b].mk-RG[a].mk);
+/* 部長が選ぶ企画 */
+function best3(k){const h=S.h,own=RG.map((_,i)=>i).filter(i=>h.reg[i].n),want=goalR(),mx=(l,f)=>l.sort((a,b)=>f(b)-f(a))[0];
+ if(k==='dev'){const w=[0,0,0,0];own.forEach(i=>w[RG[i].like]+=RG[i].mk*(rank1(i)?.7:1.3));if(want[0]!==undefined)w[RG[want[0]].like]+=8;const i=mx([0,1,2,3],j=>h.prod[j]>4.6?-1:w[j]/(1+h.prod[j])**2);return h.prod[i]>4.6?null:'d'+i}
+ if(k==='ad'){const low=own.filter(i=>h.reg[i].fame<75);if(low.length>=4)return'aa';const i=mx(own,j=>(100-h.reg[j].fame)*RG[j].mk*(rank1(j)?.6:1));return h.reg[i].fame<78?'a'+i:want.find(j=>!h.reg[j].n&&h.reg[j].fame<40)!==undefined?'a'+want.find(j=>!h.reg[j].n&&h.reg[j].fame<40):null}
+ if(k==='log'){const i=mx([...own],j=>h.reg[j].net>=5?-99:RG[j].far-h.reg[j].net+(rank1(j)?0:.5));return h.reg[i].net<Math.min(5,2+RG[i].far)?'l'+i:null}
+ return h.tr<76?'h0':!h.disc&&want.length&&h.po!=='save'?'h1':null}
+function auto3(){const h=S.h;for(const k of DK)if(chief(k)){if(!h.rm[k].p){const id=best3(k),p=id&&plans(k).find(p=>p.id===id);if(p&&!p.off&&S.money>p.c+due3()*.7)plan3(k,id)}if(k==='hr'){const i=goalR()[0],q=PO[h.po].k;if(i!==undefined&&q<9&&h.q.length<3&&S.money>open3(i)+due3()*q)build3(i)}}}
+function tick3(dt){const h=S.h,x=dt/D3;h.t+=dt;h.nt-=dt;
+ for(const k of DK){const r=h.rm[k];if(!r.p)continue;r.p.v+=speed3(k)*dt;if(r.p.v>=1){const p=plans(k).find(p=>p.id===r.p.id);p.f();h.done={k,n:p.n,t:3};say3(`${RM[k].n}：「${p.n}」が完成しました`);fx('rp',0);r.p=null}}
+ if(h.done&&(h.done.t-=dt)<=0)h.done=null;
+ h.tr=Math.max(10,h.tr-9*x);h.prod=h.prod.map(p=>Math.max(.5,p-.045*p*x*pm('pd')));
+ h.reg.forEach((g,i)=>{const R=RG[i];g.boost=0;g.fame=Math.max(0,g.fame-g.fame*.05*x);const to=Math.max(5,Math.min(100,46+g.net*15-R.far*13));g.sup+=(to-g.sup)*1.4*x;g.rv=Math.min(R.mk*.7,g.rv*(1+.003*x));
   const me=g.n*attr(i);g.share=me/(me+g.rv+R.mk*.36);const sale=Math.min(R.mk*3.1e6*g.share,g.n*3.4e6)*(1+.15*(S.leg||0))*x;g.sale+=sale;S.money+=sale*(.5-(1-g.sup/100)*.12);S.tot+=sale/900});
  h.w.forEach((w,i)=>{if(w)S.money+=WD[i].c*.05*x});
- if(h.q[0]&&(h.q[0].t-=dt*(.5+s.hr/100)/7)<=0){const q=h.q.shift();h.reg[q.i].n++;if(h.reg[q.i].n===1)say3(RG[q.i].n+'に初出店しました')}
- if((h.acc+=dt)>=2){h.acc=0;auto3()}
- if(h.ev){if((h.ev.t-=dt)<=0)ans3(1)}else if((h.evT-=dt)<=0){const own=RG.map((_,i)=>i).filter(i=>h.reg[i].n),i=rnd(own),bad=Math.random()<(1-s.hr/100)*.7,k=bad?'bad':rnd(['war','buy']),c=2+Math.floor(Math.random()*3);h.ev={k,i,c,t:20,p:Math.round((k==='war'?h.sales*.04:k==='buy'?c*open3(i)*.8:h.sales*.08)/1e5)*1e5+1e5}}
+ if(h.q[0]&&(h.q[0].t-=dt*(.5+h.tr/100)/7)<=0){const q=h.q.shift();h.reg[q.i].n++;if(h.reg[q.i].n===1)say3(RG[q.i].n+'に初出店しました')}
+ if((h.acc+=dt)>=1.5){h.acc=0;auto3()}
+ if(h.ev){if((h.ev.t-=dt)<=0)ans3(1)}else if((h.evT-=dt)<=0){const own=RG.map((_,i)=>i).filter(i=>h.reg[i].n),i=rnd(own),bad=Math.random()<(1-h.tr/100)*.7,k=bad?'bad':rnd(['war','buy']),c=2+Math.floor(Math.random()*3);h.ev={k,i,c,t:20,p:Math.round((k==='war'?h.sales*.04:k==='buy'?c*open3(i)*.8:h.sales*.08)/1e5)*1e5+1e5}}
  if(h.t>=D3)close3()}
 function close3(){const h=S.h,sale=h.reg.reduce((a,g)=>a+g.sale,0),gross=h.reg.reduce((a,g)=>a+g.sale*(.5-(1-g.sup/100)*.12),0)+h.w.reduce((a,w,i)=>a+(w?WD[i].c*.05:0),0),d=due3();S.money=Math.round(S.money-d);h.last={sum:Math.round(gross-d),sale:Math.round(sale),m:h.m};h.sales=Math.max(1e7,sale);h.reg.forEach(g=>{g.sold=g.sale;g.sale=0});h.m++;h.t=0;
+ for(const e of h.emp){const g=(.7+e.lo/90)*(TR[e.t]?.grow?1.6:1),s=RM[e.room].st;for(const q of['sp','ca','ch','lo'])e[q]=Math.min(100,e[q]+g*(q===s?1.5:.5))}if(h.m%3===0)h.new=[grad(),grad(),grad()];
  S.red=S.money<0?S.red+1:0;if(S.red)say3('会社の所持金がマイナスです。あと'+(3-S.red)+'か月続くと倒産します',9);
  if(S.red>=3)S.mode='bust3';else if(!h.clear&&firsts()===8){h.clear=true;S.log.c=h.m-1;S.mode='clear3'}}
-function away3(sec){const h=S.h;if(DK.some(k=>!h.ch[k])||!h.last)return 0;return Math.max(0,Math.round(h.last.sum*Math.min(sec,28800)/D3*.02/1e4)*1e4)}
+function away3(sec){const h=S.h;if(DK.some(k=>!chief(k))||!h.last)return 0;return Math.max(0,Math.round(h.last.sum*Math.min(sec,28800)/D3*.02/1e4)*1e4)}
 /*/L3*/
-const C3=(()=>{let H,held=false,tab='r';const el=i=>document.getElementById(i);
+const C3=(()=>{let H,held=false,view='hq',room='dev',cv,cx,ag={},ph=0,pt={};const el=i=>document.getElementById(i);
 const Y=n=>{const a=Math.abs(Math.round(n)),s=n<0?'−':'';if(a>=1e8)return s+(a/1e8).toFixed(a<1e10?2:0)+'億円';if(a>=1e4)return s+Math.floor(a/1e4).toLocaleString()+'万円';return s+a+'円'};
 const PT=['M70 3l13 4 11 9-9 10-9-5-6 6-6-8 5-6z','M70 32l12 2 3 13-5 12-10 1-3-14z','M69 60l13 0 4 8-6 9-9-3-4-7z','M46 57l11-7 10 9 0 9-2 7-9 1-10-7z','M35 68l10 0 11 8-4 11-9-1-7-8z','M10 57l22 5 2 10-12-1-13-6z','M23 86l16-1 5 5-9 6-12-2z','M3 74l11 0 5 8-3 14-8 1-4-12z'];
 function init(h){H=h;const st=document.createElement('style');st.textContent=`
@@ -70,37 +85,59 @@ function init(h){H=h;const st=document.createElement('style');st.textContent=`
 #c3 .g{display:grid;grid-template-columns:4.4em 1fr 3em;gap:8px;align-items:center;font-weight:700;font-size:14px;margin:6px 0}#c3 .g span{height:12px;border-radius:6px;background:#d6e3f3;overflow:hidden}#c3 .g i{display:block;height:100%;background:#2f6fbe}#c3 .low i{background:#ff7a59}#c3 .g b{text-align:right}
 #rg .b{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}#rg .b button{min-height:50px;border-radius:12px;background:#d6e6fb;color:var(--ink);font-weight:900;font-size:14px;padding:4px}#rg .b .h{grid-column:1/-1;background:var(--red);color:#fff}#c3 button:disabled{opacity:.45;cursor:default}
 #hq{background:#123a6b;padding:14px 12px 24px}#hq h2{font-size:21px;margin:18px 0 6px}#hq p{font-size:14px;margin:0 0 8px}#hq .goal{background:var(--red);border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px}
-.dp{display:grid;grid-template-columns:1fr 44px 34px 44px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #2f5f9c}.dp small{display:block;font-size:13px;color:#c9dcf4}.dp button{min-height:44px;border-radius:12px;background:var(--glow);color:var(--ink);font-weight:900;font-size:20px;padding:0}.dp b{text-align:center;font-size:18px}
+.pj{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding:9px 0;border-bottom:1px solid #c5d6ea}.pj strong{font-size:16px}.pj small{display:block;font-size:13px;color:#4a648a}.pj button{min-width:96px;min-height:46px;border-radius:12px;background:var(--glow);color:var(--ink);font-weight:900;padding:4px 8px}
+#hqv{display:block;width:100%;max-width:640px;margin:auto;touch-action:manipulation;cursor:pointer;background:#0f3262}#c3 [hidden]{display:none!important}
+.em{border-bottom:1px solid #2f5f9c;padding:9px 0;font-size:14px}.em strong{font-size:16px}.em .q{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:5px 0;font-size:13px;text-align:center}.em .q span{background:#0f3262;border-radius:8px;padding:3px 0}.em .q b{display:block;font-size:15px}.em .q .hi{background:var(--glow);color:var(--ink)}.em .bt{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.em .bt button{min-height:44px;border-radius:10px;background:#2a5a96;font-size:13px;font-weight:900;padding:2px}.em .bt .on{background:var(--cream);color:var(--ink)}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}.seg button{min-height:46px;border-radius:12px;background:#2a5a96;font-weight:900;font-size:14px;padding:4px 2px;line-height:1.25}.seg .on{background:var(--cream);color:var(--ink)}
 #hq .rs{background:none;text-decoration:underline;min-height:44px;font-size:14px;padding:0;margin-top:12px}
 @media(max-width:600px){.ch3 #hud b{font-size:14px}}
-@media(min-width:900px){.ch3 #c3{grid-template-columns:minmax(0,1fr) 400px}#t3{display:none}#rg,#hq{display:block!important}}`;document.head.append(st);
- const d=document.createElement('section');d.id='c3';d.innerHTML='<div><div id="jp"></div><div id="n3" role="status"></div><div id="f3"></div><div id="t3"><button data-c3="tab" data-v="r">選んだ地方</button><button data-c3="tab" data-v="h">本社</button></div><section id="rg"></section></div><aside id="hq"></aside>';document.getElementById('c2').after(d);
+@media(min-width:900px){.ch3 #c3{grid-template-columns:minmax(0,1fr) 400px}#rg{min-height:300px}}`;document.head.append(st);
+ const d=document.createElement('section');d.id='c3';d.innerHTML='<div><div id="t3"><button data-c3="view" data-v="hq">本社</button><button data-c3="view" data-v="jp">全国の地図</button></div><canvas id="hqv" role="img" aria-label="本社のようす"></canvas><div id="jp"></div><div id="n3" role="status"></div><div id="f3"></div><section id="rg"></section></div><aside id="hq"></aside>';document.getElementById('c2').after(d);
+ cv=el('hqv');cx=cv.getContext('2d');cv.addEventListener('pointerdown',e=>{const q=cv.getBoundingClientRect(),x=(e.clientX-q.left)/q.width*360,y=(e.clientY-q.top)/q.width*360;for(const k of DK){const b=BX[k];if(x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h){room=k;S.h.help=k;SND.play('tap')}}});
  addEventListener('pointerdown',()=>held=true,true);for(const e of['pointerup','pointercancel'])addEventListener(e,()=>setTimeout(()=>held=false,60),true)}
+
+/* 本社ビル：4部屋の断面。社員は机と棚を行き来し、社長は押した部屋へ応援に行く */
+const BX={dev:{x:6,y:24,w:171,h:122},ad:{x:183,y:24,w:171,h:122},log:{x:6,y:170,w:171,h:122},hr:{x:183,y:170,w:171,h:122}},WC={dev:'#dbeaf9',ad:'#e3eefb',log:'#d6e6f4',hr:'#e6f1f4'};
+const desk=(k,i)=>({x:BX[k].x+30+(i%2)*52,y:BX[k].y+74+Math.floor(i/2)*36}),shelf=(k,i)=>({x:BX[k].x+142,y:BX[k].y+72+(i%3)*18});
+function step(a,to,v,dt){const dx=to.x-a.x,dy=to.y-a.y,l=Math.hypot(dx,dy),d=v*dt;if(l<=d){a.x=to.x;a.y=to.y;a.mv=0;return true}a.x+=dx/l*d;a.y+=dy/l*d;a.mv=1;if(Math.abs(dx)>1)a.dir=dx>0?1:-1;return false}
+function route3(a,k){const b=BX[k],o=a.rm&&BX[a.rm];if(a.rm===k||!o)return[];const c=180,ya=o.y+o.h-6,yb=b.y+b.h-6;return[{x:o.x<100?172:188,y:ya},{x:c,y:ya},{x:c,y:yb},{x:b.x<100?172:188,y:yb}]}
+function anim(dt){ph+=dt;const h=S.h,ids=new Set();h.emp.forEach(x=>{ids.add(x.id);const k=x.room,i=inR(k).indexOf(x);let a=ag[x.id];if(!a)a=ag[x.id]={x:180,y:BX.log.y+BX.log.h-4,rm:null,w:0,at:0,path:[]};if(a.rm!==k){a.path=a.rm?route3(a,k):[{x:180,y:BX[k].y+BX[k].h-6}];a.rm=k;a.at=0;a.w=0}
+  if(a.path.length){if(step(a,a.path[0],70,dt))a.path.shift();return}const busy=h.rm[k].p,to=a.at?shelf(k,i):desk(k,i);if(step(a,to,42,dt)){a.w-=dt;if(a.w<=0){a.at=busy?(a.at?0:1):0;a.w=a.at?1.2+Math.random():4+Math.random()*5}}});
+ for(const id in ag)if(id!=='me'&&!ids.has(+id))delete ag[id];let m=ag.me;if(!m)m=ag.me={x:180,y:290,rm:null,path:[]};if(m.rm!==h.help){m.path=m.rm?route3(m,h.help):[{x:180,y:BX[h.help].y+BX[h.help].h-6}];m.rm=h.help}if(m.path.length){if(step(m,m.path[0],110,dt))m.path.shift()}else step(m,{x:BX[h.help].x+112,y:BX[h.help].y+110},60,dt)}
+function render3(){const h=S.h,r=Math.min(2.5,(cv.clientWidth||360)/360*(window.devicePixelRatio||1)),W=Math.round(360*r),HH=Math.round(300*r);if(cv.width!==W||cv.height!==HH){cv.width=W;cv.height=HH}cx.setTransform(r,0,0,r,0,0);
+ FV.use(cx,ph,({man1,tag,bar,txt,R,O,RR,HAIR,SK,bowlS})=>{R(0,0,360,300,'#0f3262');RR(1,14,358,284,8,'#2f5f9c');RR(105,1,150,20,5,'#1769e0');txt('深夜のラーメン屋 本社',180,15,'#fff',11);R(177,24,6,268,'#7fa6d6');R(6,146,348,24,'#7fa6d6');for(let x=20;x<350;x+=40)R(x,156,18,4,'#5d87bd');
+ for(const k of DK){const b=BX[k],q=h.rm[k],on=room===k;R(b.x,b.y,b.w,b.h,WC[k]);R(b.x,b.y+46,b.w,b.h-46,'#c3a27a');for(let y=b.y+58;y<b.y+b.h;y+=12)R(b.x,y,b.w,1,'#0000000f');for(let i=0;i<3;i++)RR(b.x+64+i*24,b.y+22,18,17,2,'#9cc7f0');
+  RR(b.x+4,b.y+4,58,16,5,on?'#1769e0':'#33557f');cx.fillStyle='#fff';cx.font='900 11px "Zen Maru Gothic",sans-serif';cx.textAlign='center';cx.fillText(RM[k].n,b.x+33,b.y+16);
+  const sx=b.x+144,sy=b.y+50;if(k==='dev'){RR(sx-10,sy-20,32,24,3,'#5d6468');O(sx+6,sy-18,12,5,'#c5cbce');O(sx+6,sy-18,9,3.4,['#7a3b16','#c9822c','#f3dc93','#f4e6cf'][+(q.p?.id?.[1])||0])}else if(k==='ad'){RR(sx-12,sy-26,36,26,3,'#12294a');RR(sx-9,sy-23,30,20,2,q.p?'#ffd45c':'#5f9be0');R(sx+4,sy,4,6,'#12294a')}else if(k==='log'){for(let i=0;i<5;i++){RR(sx-12+(i%3)*12,sy-10-(i>2?11:0),11,10,1,'#c98a4e');R(sx-8+(i%3)*12,sy-10-(i>2?11:0),3,10,'#e9c48f')}}else{RR(sx-12,sy-24,36,25,2,'#fff');for(let i=0;i<3;i++)R(sx-8,sy-19+i*6,24-i*5,2,'#5f9be0')}
+  for(let i=0;i<CAPR[q.lv];i++){const d=desk(k,i);RR(d.x-15,d.y-2,30,11,3,'#8d6a43');RR(d.x-15,d.y-4,30,9,3,'#b98d5c');RR(d.x-7,d.y-9,14,8,2,'#33557f')}
+  if(q.p){RR(b.x+4,b.y+b.h-19,b.w-8,16,5,'#12294add');bar(b.x+b.w/2,b.y+b.h-7,b.w-20,q.p.v,'#ffd45c');cx.fillStyle='#fff';cx.font='900 10px "Zen Maru Gothic",sans-serif';cx.textAlign='center';cx.fillText(q.p.n,b.x+b.w/2,b.y+b.h-10)}else{const z=Math.sin(ph*4)*1.2;tag(b.x+b.w/2,b.y+b.h-9+z,'企画を選ぶ','#e0492f')}
+  if(on){cx.strokeStyle='#ffd45c';cx.lineWidth=3;cx.strokeRect(b.x+1.5,b.y+1.5,b.w-3,b.h-3)}}
+ const L=h.emp.map(x=>{const a=ag[x.id];return a&&[a.y,()=>{man1(a.x,a.y-(a.mv||a.at||a.path.length?0:6),{id:x.id,mv:a.mv,dir:a.dir,hair:HAIR[x.id%5],skin:SK[x.id%3],body:x.mg?'#12294a':['#3f78c4','#5f9be0','#4d7a9c'][x.id%3],apron:x.mg?'#ffd45c':0});if(x.mg)tag(a.x,a.y-40,'部長','#ffd45c','#12294a')}]}).filter(Boolean),m=ag.me;if(m)L.push([m.y,()=>{man1(m.x,m.y,{id:3,mv:m.mv,dir:m.dir,hair:'#2a1a18',skin:SK[0],body:'#fff',apron:'#d93a26'});tag(m.x,m.y-38,'社長','#d93a26')}]);L.sort((a,b)=>a[0]-b[0]).forEach(l=>l[1]());
+ if(h.done){const b=BX[h.done.k];cx.globalAlpha=Math.min(1,h.done.t);txt('完成！',b.x+b.w/2,b.y+54-(3-h.done.t)*6,'#ffe08a',20);cx.globalAlpha=1}})}
+let lt=0;function frame(now){const dt=Math.min(.1,(now-lt)/1000);lt=now;if(S.ch===3&&S.h.v===2&&view==='hq'&&!document.hidden&&!HM.show()&&!BASE){if(S.mode==='play')anim(dt);render3()}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 const lv=p=>(Math.round(p*10)/10).toFixed(1);
 function draw(){const h=S.h,own=h.reg.filter(g=>g.n),n=stores3();el('money').textContent=Y(S.money);el('rep').textContent=Math.round(own.reduce((a,g)=>a+g.fame,0)/own.length);el('day').textContent=h.m+'か月目・'+n+'店';el('clock').firstChild.style.width=h.t/D3*100+'%';if(held)return;
  const pc=i=>Math.round(h.reg[i].share*100);
- H.put('jp',`<svg class="m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${PT.map((d,i)=>`<path d="${d}" class="${rank1(i)?'top':h.reg[i].n?'own':''} ${h.sel===i?'on':''}"/>`).join('')}</svg><p>シェア1位<b>${firsts()}／8</b></p>${RG.map((g,i)=>`<button data-c3="sel" data-i="${i}" style="left:${g.x}%;top:${g.y}%">${g.n}<b>${h.reg[i].n?pc(i)+'%':'未進出'}</b></button>`).join('')}`);
- const e=h.ev;H.put('n3',e?(e.k==='war'?`${RG[e.i].rv}が、${RG[e.i].n}で大規模な広告を始めました。<div><button data-c3="ans" data-v="0">広告で対抗（${Y(e.p)}）</button><button data-c3="ans" data-v="1">静観する</button></div>`:e.k==='buy'?`${RG[e.i].n}の${e.c}店のチェーンから、買収の誘いが来ました。<div><button data-c3="ans" data-v="0" ${S.money<e.p?'disabled':''}>買収する（${Y(e.p)}）</button><button data-c3="ans" data-v="1">見送る</button></div>`:`${RG[e.i].n}の店で不祥事が起きました。会見でどう答えますか？<div><button data-c3="ans" data-v="0">謝罪し返金（${Y(e.p)}）</button><button data-c3="ans" data-v="1">調査中と答える</button><button data-c3="ans" data-v="2">否定する</button></div>`):h.nt>0?h.news:h.last?`先月の売上 ${Y(h.last.sale)}、利益 ${Y(h.last.sum)}`:'「本社」で予算の配り方を決め、地図から次の地方を選びましょう。');
- H.put('f3',DK.map(k=>`<button data-c3="tab" data-v="h" class="${h.sc[k]<35?'jam':''}">${DP[k].n}<b>${Math.round(h.sc[k])}</b></button>`).join('')+`<p>月末に払うお金：<b style="display:inline;font-size:15px">${Y(due3())}</b>${short3()?'　<b style="display:inline;font-size:13px;color:#ffb3a3">足りなくなりそうです</b>':''}${h.q.length?`　出店準備中：${h.q.length}店（次は${RG[h.q[0].i].n}）`:''}</p>`);
- el('rg').hidden=tab!=='r';el('hq').hidden=tab!=='h';document.querySelectorAll('#t3 button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
- const i=h.sel,g=h.reg[i],R=RG[i],me=g.n*attr(i),bar=(l,v,x)=>`<div class="g ${v<35?'low':''}">${l}<span><i style="width:${Math.min(100,v)}%"></i></span><b>${x??Math.round(v)}</b></div>`,c=open3(i),more=Math.max(0,Math.ceil((g.rv-me)/attr(i)+.01));
- H.put('rg',`<h2>${R.n}　${g.n}店</h2><p>${rank1(i)?'<b>シェア1位です。</b>':`1位は<b>${R.rv}</b>。今の力なら、あと約<b>${more}店</b>で抜けます。`}</p><p>好みの味：<b>${BF[R.like]}</b>（自社のレベル ${lv(h.prod[R.like])}／5）　先月の売上：${Y(g.sold)}</p>${bar('シェア',g.share*100,pc(i)+'%')}${bar('知名度',g.fame)}${bar('配送',g.sup)}<div class="b"><button class="h" data-c3="build" data-i="${i}" ${S.money<c||h.q.length>=6?'disabled':''}>${h.q.length>=6?'準備中の店がいっぱいです':`${g.n?'1店出す':'この地方に進出する'}（${Y(c)}）`}</button><button data-c3="foc" data-i="${i}" ${h.foc===i||h.ch.ad?'disabled':''}>${h.foc===i?'広告の重点地方です':'広告の重点にする'}</button><button data-c3="boost" data-i="${i}" ${!g.n||g.boost||S.money<6e5?'disabled':''}>${g.boost?'臨時便が運行中':'臨時便を出す（60万円）'}</button></div>`);
- const left=10-DK.reduce((a,k)=>a+h.pt[k],0);
- H.put('hq',`<div class="goal">${h.clear?'3章クリア済み。海外進出か、2周目を選べます。':`3章の目標：全国8地方でシェア1位になる（今 ${firsts()}地方）`}</div>
- ${S.path?`<p style="margin:12px 0 0;font-size:15px">経営の道：<b>${PATH[S.path].n}</b></p>`:''}<h2>方針</h2><div class="seg">${Object.entries(PO).map(([k,p])=>`<button data-c3="po" data-v="${k}" class="${h.po===k?'on':''}">${p.n}<br>売上の${Math.round(p.r*100)}%</button>`).join('')}</div>
- <h2>予算の配分</h2><p>今月の予算は${Y(budget())}。残り${left}点。${h.ai?'AIが自動で配っています。':''}</p>${DK.map(k=>`<div class="dp"><div><strong>${DP[k].n}</strong>　力 ${Math.round(h.sc[k])} → ${Math.round(aim(k))}<small>${DP[k].d}</small></div><button data-c3="pt" data-v="${k}" data-i="-1" aria-label="${DP[k].n}を減らす" ${h.pt[k]<1||h.ai?'disabled':''}>−</button><b>${h.pt[k]}</b><button data-c3="pt" data-v="${k}" data-i="1" aria-label="${DP[k].n}を増やす" ${left<1||h.ai?'disabled':''}>＋</button></div>`).join('')}
- <h2>開発する味</h2><div class="seg">${BF.map((b,k)=>`<button data-c3="dev" data-i="${k}" class="${h.dev===k?'on':''}" ${h.ch.dev?'disabled':''}>${b}<br>${lv(h.prod[k])}</button>`).join('')}</div><p style="margin-top:6px">力を入れない味は、少しずつ飽きられます。</p>
- <div class="up"><div><strong>店員研修</strong><small>人事の力が14上がる（1か月に1回）</small></div><button data-c3="train" ${h.cool>0||S.money<8e5?'disabled':''}>${h.cool>0?'実施済み':'80万円'}</button></div>
- <h2>部長を雇う</h2><p>部長は方針に沿って自動で動きます。給料は1人月40万円。人事部長は出店も進めます（「節約」では出店しません）。</p>${DK.map(k=>`<div class="up"><div><strong>${DP[k].n}部長</strong><small>${{dev:'開発する味を選ぶ',ad:'重点地方を選ぶ',log:'臨時便を出す',hr:'研修と出店をする'}[k]}</small></div><button data-c3="chief" data-v="${k}" ${h.ch[k]||S.money<DP[k].c?'disabled':''}>${h.ch[k]?'在籍中':Y(DP[k].c)}</button></div>`).join('')}<div class="up"><div><strong>AI需要予測</strong><small>予算の配分も自動にする（部長4人が必要）</small></div><button data-c3="ai" ${h.ai||S.money<AI||DK.some(k=>!h.ch[k])?'disabled':''}>${h.ai?'稼働中':Y(AI)}</button></div>
+ el('jp').hidden=view!=='jp';el('hqv').hidden=view!=='hq';document.querySelectorAll('#t3 button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ if(view==='jp')H.put('jp',`<svg class="m" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${PT.map((d,i)=>`<path d="${d}" class="${rank1(i)?'top':h.reg[i].n?'own':''} ${h.sel===i?'on':''}"/>`).join('')}</svg><p>シェア1位<b>${firsts()}／8</b></p>${RG.map((g,i)=>`<button data-c3="sel" data-i="${i}" style="left:${g.x}%;top:${g.y}%">${g.n}<b>${h.reg[i].n?pc(i)+'%':'未進出'}</b></button>`).join('')}`);
+ const e=h.ev;H.put('n3',e?(e.k==='war'?`${RG[e.i].rv}が、${RG[e.i].n}で大規模な広告を始めました。<div><button data-c3="ans" data-v="0">広告で対抗（${Y(e.p)}）</button><button data-c3="ans" data-v="1">静観する</button></div>`:e.k==='buy'?`${RG[e.i].n}の${e.c}店のチェーンから、買収の誘いが来ました。<div><button data-c3="ans" data-v="0" ${S.money<e.p?'disabled':''}>買収する（${Y(e.p)}）</button><button data-c3="ans" data-v="1">見送る</button></div>`:`${RG[e.i].n}の店で不祥事が起きました。会見でどう答えますか？<div><button data-c3="ans" data-v="0">謝罪し返金（${Y(e.p)}）</button><button data-c3="ans" data-v="1">調査中と答える</button><button data-c3="ans" data-v="2">否定する</button></div>`):h.nt>0?h.news:h.last?`先月の売上 ${Y(h.last.sale)}、利益 ${Y(h.last.sum)}`:'部屋を押して企画を選びましょう。社長のあなたは、押した部屋の応援に入ります。');
+ H.put('f3',DK.map(k=>`<button data-c3="room" data-v="${k}" class="${h.rm[k].p?'':'jam'}">${RM[k].n}<b>${h.rm[k].p?Math.floor(h.rm[k].p.v*20)*5+'%':'待機中'}</b></button>`).join('')+`<p>月末に払うお金：<b style="display:inline;font-size:15px">${Y(due3())}</b>${short3()?'　<b style="display:inline;font-size:13px;color:#ffb3a3">足りなくなりそうです</b>':''}${h.q.length?`　出店準備中：${h.q.length}店（次は${RG[h.q[0].i].n}）`:''}</p>`);
+ if(view==='jp'){const i=h.sel,g=h.reg[i],R=RG[i],me=g.n*attr(i),bar=(l,v,x)=>`<div class="g ${v<35?'low':''}">${l}<span><i style="width:${Math.min(100,v)}%"></i></span><b>${x??Math.round(v)}</b></div>`,c=open3(i),more=Math.max(0,Math.ceil((g.rv-me)/attr(i)+.01)),go=(k,id,l)=>{const p=plans(k).find(p=>p.id===id);return`<button data-c3="plan" data-v="${k}" data-p="${id}" ${p.off||h.rm[k].p||S.money<p.c?'disabled':''}>${h.rm[k].p?RM[k].n+'は作業中':p.off?l+'は十分です':`${l}（${Y(p.c)}）`}</button>`};
+ H.put('rg',`<h2>${R.n}　${g.n}店</h2><p>${rank1(i)?'<b>シェア1位です。</b>':`1位は<b>${R.rv}</b>。今の力なら、あと約<b>${more}店</b>で抜けます。`}</p><p>好みの味：<b>${BF[R.like]}</b>（自社のレベル ${lv(h.prod[R.like])}／5）　先月の売上：${Y(g.sold)}</p>${bar('シェア',g.share*100,pc(i)+'%')}${bar('知名度',g.fame)}${bar('配送',g.sup)}<div class="b"><button class="h" data-c3="build" data-i="${i}" ${S.money<c||h.q.length>=6?'disabled':''}>${h.q.length>=6?'準備中の店がいっぱいです':`${g.n?'1店出す':'この地方に進出する'}（${Y(c)}）`}</button>${go('ad','a'+i,'CMを流す')}${go('log','l'+i,'配送網を作る')}</div>`)}
+ else{const k=room,q=h.rm[k],l=inR(k),s=speed3(k);H.put('rg',`<h2>${RM[k].n}の部屋</h2><p>向いている能力：<b>${RM[k].sn}</b>　社員 ${l.length}／${CAPR[q.lv]}人${chief(k)?`　部長：<b>${chief(k).n}</b>（企画を自動で選びます）`:''}${h.help===k?'　<b>社長が応援中</b>':''}</p>${q.p?`<div class="g">進み<span><i style="width:${q.p.v*100}%"></i></span><b>${Math.floor(q.p.v*20)*5}%</b></div><p>「<b>${q.p.n}</b>」を進めています。今の速さなら、1つの企画に約${s?Math.round(1/s):'—'}秒かかります。</p>`:`<p>${s?`今の速さなら、1つの企画に約${Math.round(1/s)}秒かかります。`:'社員がいないので進みません。社員を配属しましょう。'}</p>`}<h2 style="margin-top:12px;font-size:19px">企画を選ぶ</h2>${plans(k).sort((a,b)=>{const o=p=>/^[al]\d$/.test(p.id)?(h.reg[+p.id[1]].n?0:1):p.id==='aa'?-1:0;return o(a)-o(b)}).map(p=>`<div class="pj"><div><strong>${p.n}</strong><small>${p.d}</small></div><button data-c3="plan" data-v="${k}" data-p="${p.id}" ${p.off||q.p||S.money<p.c?'disabled':''}>${p.off?'十分です':Y(p.c)}</button></div>`).join('')}${ROOMC[q.lv+1]?`<div class="b"><button class="h" data-c3="big" data-v="${k}" ${S.money<ROOMC[q.lv+1]?'disabled':''}>部屋を広げる（${Y(ROOMC[q.lv+1])}）社員が${CAPR[q.lv+1]}人に</button></div>`:''}`)}
+ const four=(x,k)=>`<div class="q">${DK.map(r=>`<span class="${r===k?'hi':''}">${RM[r].sn}<b>${Math.round(x[RM[r].st])}</b></span>`).join('')}</div>`,rn={dev:'開発',ad:'広告',log:'物流',hr:'人事'};
+ const cand=(x,i,f)=>`<div class="em"><strong>${x.n}</strong>　${x.old?'店のスタッフ':'新卒'}　月給${Y(pay3(x))}${four(x)}<div class="bt">${DK.map(k=>`<button data-c3="hire" data-f="${f}" data-i="${i}" data-v="${k}" ${inR(k).length>=CAPR[h.rm[k].lv]||S.money<pay3(x)?'disabled':''}>${rn[k]}へ</button>`).join('')}</div></div>`;
+ H.put('hq',`<div class="goal">${h.clear?'3章クリア済み。海外進出か、2周目を選べます。':`3章の目標：全国8地方でシェア1位になる（今 ${firsts()}地方）`}</div>${S.path?`<p style="margin:12px 0 0;font-size:15px">経営の道：<b>${PATH[S.path].n}</b></p>`:''}
+ <h2>社員</h2><p>黄色は、今の部屋に向いた能力です。毎月、仕事をした分だけ伸びます。</p>${h.emp.map((x,i)=>`<div class="em"><strong>${x.n}</strong>　${RM[x.room].n}${x.mg?'<b>・部長</b>':''}　月給${Y(pay3(x))}${four(x,x.room)}<div class="bt">${DK.filter(k=>k!==x.room).map(k=>`<button data-c3="mv" data-i="${i}" data-v="${k}" ${inR(k).length>=CAPR[h.rm[k].lv]?'disabled':''}>${rn[k]}へ</button>`).join('')}<button data-c3="mg" data-i="${i}" class="${x.mg?'on':''}">部長</button></div></div>`).join('')}
+ <h2>部長の方針</h2><p>人事の部長は、この方針で出店も進めます。</p><div class="seg">${Object.entries(PO).map(([k,p])=>`<button data-c3="po" data-v="${k}" class="${h.po===k?'on':''}">${p.n}</button>`).join('')}</div>
+ <h2>本社へ迎える</h2><p>1か月分の給料で迎えられます。部屋がいっぱいのときは、部屋を広げましょう。</p>${h.pool.map((x,i)=>cand(x,i,'pool')).join('')}${h.new.map((x,i)=>cand(x,i,'new')).join('')||(h.pool.length?'':'<p>今は候補がいません。3か月ごとか、人事の「採用イベント」で新しい候補が来ます。</p>')}
  ${h.clear?`<h2>海外進出</h2><p>好みの味がレベル4以上なら進出できます。毎月、費用の5%が利益になります。</p>${WD.map((w,k)=>`<div class="up"><div><strong>${w.n}</strong><small>好みの味：${BF[w.like]}（今 ${lv(h.prod[w.like])}）</small></div><button data-c3="world" data-i="${k}" ${h.w[k]||S.money<w.c||h.prod[w.like]<4?'disabled':''}>${h.w[k]?'進出済み':Y(w.c)}</button></div>`).join('')}<h2>会社を売る</h2><p>1章から始め直します。ラーメンの値段がずっと15%上がり、開店資金も増えます。</p><div class="ln"><button data-c3="sell">会社を売って2周目へ</button></div>`:''}${H.loanUI(Y,'か月')}<button class="rs" data-c2="reset">1章の最初からやり直す</button>`)}
 function modal(m){
- if(m==='intro3')return`<h1>3章 本社経営</h1><p>あなたは社長になりました。会社は関東の全域に広がり、<b>全国8地方でシェア1位</b>を目指します。本社の設立資金として1,500万円が入ります。</p><p>毎月の予算を<b>商品開発・広告・物流・人事</b>に配りましょう。地方ごとに好みの味が違い、遠い地方ほど物流の力が必要です。</p><p>所持金が3か月続けてマイナスだと倒産です。</p><button data-c3="begin">3章を始める</button><button data-go="play">2章に戻る</button>`;
+ if(m==='intro3')return`<h1>3章 本社経営</h1><p>あなたは社長になりました。会社は関東の全域に広がり、<b>全国8地方でシェア1位</b>を目指します。本社の設立資金として1,500万円が入ります。</p><p>本社には<b>商品開発・広告・物流・人事</b>の部屋があります。店で育てたスタッフが社員になり、部屋ごとに企画を進めます。地方ごとに好みの味が違い、遠い地方ほど配送網が必要です。</p><p>部屋を押すと、社長のあなたが応援に入ります。<b>部長</b>を決めると、企画を自動で選びます。</p><p>所持金が3か月続けてマイナスだと倒産です。</p><button data-c3="begin">3章を始める</button><button data-go="play">2章に戻る</button>`;
  if(m==='clear3')return`<h1>全国制覇</h1><p>${S.h.last.m}か月、${stores3()}店。8地方すべてでシェア1位になりました。一軒の店から、ここまで来ました。</p>${S.fin?`<p><b>${FIN[S.fin].n}</b>（結末は全部で3つ）</p>`:''}<button data-go="play">海外を目指す</button><button data-c3="sell">会社を売って2周目へ</button><button data-card="1" style="background:#2f6fbe">結果カードを作る</button>`;
  if(m==='sell3')return`<h2>会社を売りますか？</h2><p>お金も店もすべて手放し、1章から始め直します。元に戻せません。</p><p><b>引き継ぐもの</b>：ラーメンの値段＋${15*((S.leg||0)+1)}%、開店資金＋${(5000*((S.leg||0)+1)).toLocaleString()}円</p><button data-c3="next">売って2周目を始める</button><button data-go="play">やめる</button>`;
  if(m==='bust3')return`<h1>倒産</h1><p>支払いが3か月続けてできず、会社は解散しました。</p><button data-c3="again">3章の最初からやり直す</button><button data-card="1" style="background:#2f6fbe">結果カードを作る</button>`;return''}
 function click(d){const h=S.h,i=+d.i,v=d.v;switch(d.c3){
  case'begin':begin3();break;case'again':S={...fresh(),...JSON.parse(S.start3)};begin3();break;
- case'sel':h.sel=i;tab='r';break;case'tab':tab=v;break;case'ans':ans3(+v);break;case'build':build3(i);break;case'foc':h.foc=i;break;case'boost':boost3(i);break;
- case'po':h.po=v;break;case'pt':move3(v,i);break;case'dev':h.dev=i;break;case'train':train3();break;case'chief':chief3(v);break;case'ai':ai3();break;case'world':world3(i);break;case'sell':S.mode='sell3';break;case'next':next3()}held=false}
+ case'sel':h.sel=i;break;case'view':view=v;break;case'room':view='hq';room=v;h.help=v;break;case'ans':ans3(+v);break;case'build':build3(i);break;case'plan':plan3(v,d.p);break;case'big':room3(v);break;case'hire':hire3(d.f,i,v);break;case'mv':move3(i,v);break;case'mg':chief3(i);break;case'po':h.po=v;break;case'world':world3(i);break;case'sell':S.mode='sell3';break;case'next':next3()}held=false}
 return{init,draw,modal,click}})();

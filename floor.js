@@ -169,4 +169,5 @@ function act(d){if(d.hr)setHour(d.hr[0],d.hr[1]==='+'?1:-1);else{const x=S.staff
 function hire(y){const k=S.hk;return`<h2>${k==='cook'?'厨房':'ホール'}のバイトを選ぶ</h2><p>採用費は、日給1日分です。</p>${candF(k).map((c,i)=>{const{x,pay}=peek(c,k);return`<div class="hr"><div><b>${c.n}</b>（${TR[c.t].n}）<br>速さ${x.sp}・丁寧さ${x.ca}<br>愛嬌${x.ch}・店への愛${x.lo}</div><button data-hire="${i}" ${S.money<pay?'disabled style="opacity:.45"':''}>${y(pay)}</button></div>`}).join('')}<button data-go="play" style="background:var(--wood)">今はやめる</button>`}
 function info(put){const h=hourNow(),q=F?F.g.filter(g=>g.s==='queue').length:0,inn=F?F.g.filter(g=>['sit','wait','eat','walk','tick'].includes(g.s)).length:0;put('tbar',`<span><b>${part(h)} ${H12(Math.min(Math.floor(h),S.hr.c))}</b>${h>=S.hr.c?'　閉店':''}</span>${S.today?`<span>${evd().n}</span>`:''}<span>店内 ${inn}／${sz().seats}人</span><span>行列 ${q}人</span><span>丼の残り ${F?F.clean:0}</span>`)}
 const cnt=()=>F?[F.g.filter(g=>g.s==='sit'&&!g.at).length,F.ord.filter(o=>!o.by).length,F.pass.filter(b=>!b.r).length,F.s.filter(s=>s.d&&!s.r).length]:[0,0,0,0];
-return{ctl,init,render,staffUI,hrUI,act,hire,info,cnt}})();
+const use=(c,p,fn)=>{const a=cx,f=F;cx=c;F={ph:p,pops:[]};try{fn({man1,tag,bar,txt,R,O,RR,HAIR,SK,bowlS})}finally{cx=a;F=f}};
+return{use,ctl,init,render,staffUI,hrUI,act,hire,info,cnt}})();

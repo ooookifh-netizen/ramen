@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <title>深夜のラーメン屋</title>
-<meta name="claude:search" content="夜の屋台街でラーメン屋を営むブラウザゲーム。注文どおりに麺・スープ・具を選んで出し、稼いだお金で券売機や製麺機、バイトを入れて店を自動化していく。赤字が続くと倒産する。2章では2号店、3号店と店を増やし、店長を置いて全店を黒字にする。友達とグループを作り、会社の規模や、毎日変わる3分間の対戦で順位を競える。3章では本社の社長として予算を配り、全国8地方でシェア1位を狙う。融資も使える。青を基調にしたホーム画面から、経営・友達と対戦・ランキングへ進む。経営シミュレーション、放置系、クリッカー、レストランゲーム。">
+<meta name="claude:search" content="夜の屋台街でラーメン屋を営むブラウザゲーム。注文どおりに麺・スープ・具を選んで出し、稼いだお金で券売機や製麺機、バイトを入れて店を自動化していく。赤字が続くと倒産する。2章では2号店、3号店と店を増やし、店長を置いて全店を黒字にする。友達とグループを作り、会社の規模や、毎日変わる3分間の対戦で順位を競える。3章では本社の社長として、部屋ごとに社員と企画を進め、全国8地方でシェア1位を狙う。融資も使える。青を基調にしたホーム画面から、経営・友達と対戦・ランキングへ進む。経営シミュレーション、放置系、クリッカー、レストランゲーム。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -177,17 +177,17 @@ function borrow(part){const room=loanMax()-(S.loan||0),a=part===1?man(room):Math
 function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Math.ceil(l*part)));if(a<=0||S.money<a)return false;S.loan=l-a;S.money-=a;return true}
 /*/L*/
 </script>
-<script src="extra.js?v=1.4"></script>
-<script src="sound.js?v=1.4"></script>
-<script src="story.js?v=1.4"></script>
-<script src="ch2.js?v=1.4"></script>
-<script src="ch3.js?v=1.4"></script>
-<script src="daily.js?v=1.4"></script>
-<script src="floor.js?v=1.4"></script>
-<script src="stores.js?v=1.4"></script>
-<script src="friends.js?v=1.4"></script>
-<script src="home.js?v=1.4"></script>
-<script src="update.js?v=1.4"></script>
+<script src="extra.js?v=1.5"></script>
+<script src="sound.js?v=1.5"></script>
+<script src="story.js?v=1.5"></script>
+<script src="ch2.js?v=1.5"></script>
+<script src="ch3.js?v=1.5"></script>
+<script src="daily.js?v=1.5"></script>
+<script src="floor.js?v=1.5"></script>
+<script src="stores.js?v=1.5"></script>
+<script src="friends.js?v=1.5"></script>
+<script src="home.js?v=1.5"></script>
+<script src="update.js?v=1.5"></script>
 <script>{
 const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
 const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];
@@ -314,7 +314,7 @@ function loop(){const now=performance.now(),dt=Math.min(.25,(now-last)/1000);las
 FV.init();let fl0=0;function fframe(now){const dt=Math.min(.1,(now-fl0)/1000);fl0=now;if(FL()&&!document.hidden){if(S.mode==='play'&&!halt()&&!shopping())for(let i=times();i>0&&S.mode==='play';i--)N2()?tickN(dt):tickF(dt);if(!F||F.own!==S||F.z!==S.up.seat)build();FV.render()}requestAnimationFrame(fframe)}requestAnimationFrame(fframe);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.mode!=='title')save()}else{back();last=performance.now()}});
 function start(d){let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
- if(s&&s.v===1){S={...fresh(),...s};if(S.mode==='reset'||S.mode==='intro2'||S.mode==='intro3')S.mode='play';convertN();if(S.ch===2&&S.c.cur!==S.c.m)mount(S.c.cur);back()}
+ if(s&&s.v===1){S={...fresh(),...s};if(S.mode==='reset'||S.mode==='intro2'||S.mode==='intro3')S.mode='play';convertN();convert3();if(S.ch===2&&S.c.cur!==S.c.m)mount(S.c.cur);back()}
  if(innerWidth<900)$('shop').hidden=true;last=performance.now();draw();setInterval(loop,80);FR.hash()}
 const hot=window.claude?.hot;C2.init({put,yen,man,loanUI});C3.init({put,yen,man,loanUI});hot?.snapshot?.(()=>BASE||S);hot?.ready?hot.ready(start):start(hot?.data??{});
 }</script></body></html>

@@ -187,18 +187,18 @@ function borrow(part){const room=loanMax()-(S.loan||0),a=part===1?man(room):Math
 function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Math.ceil(l*part)));if(a<=0||S.money<a)return false;S.loan=l-a;S.money-=a;return true}
 /*/L*/
 </script>
-<script src="extra.js?v=2.3"></script>
-<script src="sound.js?v=2.3"></script>
-<script src="story.js?v=2.3"></script>
-<script src="ch2.js?v=2.3"></script>
-<script src="ch3.js?v=2.3"></script>
-<script src="daily.js?v=2.3"></script>
-<script src="floor.js?v=2.3"></script>
-<script src="stores.js?v=2.3"></script><script src="rival.js?v=2.3"></script>
-<script src="friends.js?v=2.3"></script>
-<script src="home.js?v=2.3"></script>
-<script src="guide.js?v=2.3"></script>
-<script src="update.js?v=2.3"></script>
+<script src="extra.js?v=2.4"></script>
+<script src="sound.js?v=2.4"></script>
+<script src="story.js?v=2.4"></script>
+<script src="ch2.js?v=2.4"></script>
+<script src="ch3.js?v=2.4"></script>
+<script src="daily.js?v=2.4"></script>
+<script src="floor.js?v=2.4"></script>
+<script src="stores.js?v=2.4"></script><script src="rival.js?v=2.4"></script>
+<script src="friends.js?v=2.4"></script>
+<script src="home.js?v=2.4"></script>
+<script src="guide.js?v=2.4"></script>
+<script src="update.js?v=2.4"></script>
 <script>{
 const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
 const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];
@@ -306,6 +306,7 @@ function go(e,el){const d=el.dataset,pre={money:S.money,rp:S.rp,dirty:S.seats.fi
  else if(d.pn){pane=d.pn;const t=$('stabs').getBoundingClientRect().top;if(t<0||innerWidth<900)$('stabs').scrollIntoView({block:'nearest'})}
  else if(d.sp)FV.pick(d.sp,1);
  else if(d.rv)actR(d.rv);
+ else if(d.rn){RV.act(d.rn);wait=0;save()}
  else if(d.tu){TU.click(d.tu);paused=false;save()}
  else if(d.mx)MX.click(d.mx,el,save);
  else if(d.hm){HM.click(d.hm);if(d.hm==='play')paused=false;save()}
@@ -330,7 +331,7 @@ function loop(){const now=performance.now(),dt=Math.min(.25,(now-last)/1000);las
  if(!halt()&&!BASE&&!shopping())storyCheck();
  if(S.ch===3){for(let i=times();i>0;i--)if(S.mode==='play'&&!halt())tick3(dt)}
  else if(S.mode==='play'&&!halt()&&!shopping()&&FL())newsT-=dt;
- else if(S.mode==='play'&&!halt()&&!shopping()){tick(dt);newsT-=dt;if(BASE&&(S.help-=dt)<=0)S.daily?DY.end():helped()}else if((S.mode==='ledger'||S.mode==='ledger2')&&!halt()&&(wait+=dt)>(N2()?9:6)){S.mode='play';wait=0}
+ else if(S.mode==='play'&&!halt()&&!shopping()){tick(dt);newsT-=dt;if(BASE&&(S.help-=dt)<=0)S.daily?DY.end():helped()}else if((S.mode==='ledger'||S.mode==='ledger2')&&!halt()&&(wait+=dt)>(N2()?RV.pend()?30:9:6)){S.mode='play';wait=0}
  if((sv+=dt)>3&&S.mode!=='title'){sv=0;save()}draw()}
 /* 店内はなめらかに動かすため、描画のたびに進める */
 FV.init();let fl0=0,rd0=0;function fframe(now){const dt=Math.min(.1,(now-fl0)/1000);fl0=now;if(FL()&&!document.hidden){if(S.mode==='play'&&!halt()&&!shopping()){/* 倍速でも、1回0.1秒までにまとめて進める */const T=dt*times(),n=Math.ceil(T/.1);for(let i=0;i<n&&S.mode==='play';i++){N2()?tickN(T/n):tickF(T/n);TU.hold()}}const nb=!F||F.own!==S||F.z!==S.up.seat;if(nb)build();/* 決算などの画面の裏は、描き直さない */if(nb||S.mode==='play'&&!HM.show()||now-rd0>500){rd0=now;FV.render()}}requestAnimationFrame(fframe)}requestAnimationFrame(fframe);

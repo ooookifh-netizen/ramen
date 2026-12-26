@@ -34,11 +34,15 @@ const mood=x=>(x.hp<50?.7+.006*x.hp:1)*(x.sa===undefined||x.sa>=50?1:.7+.006*x.s
 /* 今夜辞める確率：満足・お店愛・健康が下がるほど、なめらかに上がる */
 const lack=(v,t)=>Math.max(0,(t-v)/t)**1.5,quitP=x=>(.32*lack(x.sa,50)+.14*lack(x.lo,30)+.14*lack(x.hp,50))*(1.1-x.lo/200);
 const whyQ=x=>[['満足が低い',lack(x.sa,50)*2.2],['お店愛が低い',lack(x.lo,30)],['健康が悪い',lack(x.hp,50)]].sort((a,b)=>b[1]-a[1])[0][0];
+/* 店長の影響：速さ・丁寧さ・愛嬌は部下の同じ力の伸びに、愛嬌は満足に、お店愛はお店愛に響く。店長の体調や不満で弱まる */
+const leadOf=b=>{const m=mood(b),g=q=>.5+b[q]*m/100;return{sp:g('sp'),ca:g('ca'),ch:g('ch'),sa:cl((b.ch*m-45)/22,-2,2.5),lo:cl((b.lo*m-45)/60,-.7,.9)}};
+const leader=()=>{const b=N2()&&bossOf(S);return b&&!b.off&&!b.sick?b:null};
 /* 閉店後：成長、健康、満足。働きすぎると体調を崩し、続くと辞める */
-function night(){const r=S.hr,h=hoursOf(r),late=Math.max(0,r.c-22),early=Math.max(0,8-r.o),mate=avgCh()||45,note=[];for(const k of['cook','hall'])S.staff[k]=S.staff[k].filter(x=>{const on=!x.off&&!x.sick;x.sick=false;
+function night(){const r=S.hr,h=hoursOf(r),late=Math.max(0,r.c-22),early=Math.max(0,8-r.o),mate=avgCh()||45,note=[],bs=leader(),L=bs&&leadOf(bs),team=crewAll().filter(({x})=>x!==bs),tsa=team.length?team.reduce((a,{x})=>a+x.sa,0)/team.length:55;for(const k of['cook','hall'])S.staff[k]=S.staff[k].filter(x=>{const on=!x.off&&!x.sick;x.sick=false;
   /* たがいの影響：健康→満足・成長・仕事ぶり／満足→お店愛・成長・回復／お店愛→満足・成長／仲間の愛嬌→満足 */
   x.sa=cl(x.sa+Math.min(0,x.hp-60)/10+cl((x.lo-40)/40,-1,1)+cl((mate-45)/50,-1,1));x.lo=cl(x.lo+cl((x.sa-50)/30,-1.2,.8));
-  if(on){const g=(.6+x.lo/80)*(TR[x.t].grow||1)*cl(.4+.6*x.sa/70,.4,1.15)*cl(x.hp/50,.4,1);for(const q of['sp','ca','ch'])x[q]=cl(x[q]+g*(.6+Math.random()*.8));x.hp=cl(x.hp+14-3.2*Math.max(0,h-5)-late*3-early*2+cl((x.sa-55)/20,-2,1));x.sa=cl(x.sa+(h<=8?3:h<=10?0:-3*(h-10))-late*1.5-early)}
+  if(L&&x!==bs){x.sa=cl(x.sa+L.sa);x.lo=cl(x.lo+L.lo)}else if(x===bs)x.sa=cl(x.sa+cl((tsa-55)/20,-1.5,1));
+  if(on){const g=(.6+x.lo/80)*(TR[x.t].grow||1)*cl(.4+.6*x.sa/70,.4,1.15)*cl(x.hp/50,.4,1);for(const q of['sp','ca','ch'])x[q]=cl(x[q]+g*(L&&x!==bs?L[q]:1)*(.6+Math.random()*.8));x.hp=cl(x.hp+14-3.2*Math.max(0,h-5)-late*3-early*2+cl((x.sa-55)/20,-2,1));x.sa=cl(x.sa+(h<=8?3:h<=10?0:-3*(h-10))-late*1.5-early)}
   else{x.hp=cl(x.hp+30);x.sa=cl(x.sa+10)}
   if(Math.random()<quitP(x)){note.push(x.n+'さんが辞めました（'+whyQ(x)+'）');return false}
   if(x.hp<20&&!x.off){x.sick=true;note.push(x.n+'さんが体調を崩し、明日は休みます')}return true});
@@ -125,7 +129,8 @@ const FV=(()=>{let cv,cx,W=360,k=2,bub={};const $=i=>document.getElementById(i),
 const css=`#floor,#tbar{display:none}.fl #sky,.fl .lan,.fl #roof,.fl #noren,.fl #inside,.fl #crew,.fl #street{display:none!important}.fl #floor{display:block;width:100%;max-width:640px;margin:auto;touch-action:manipulation;cursor:pointer}.fl #tbar{display:flex;flex-wrap:wrap;gap:2px 11px;padding:5px 6px;background:#0f3262;font-size:13px;font-weight:700;justify-content:center}#tbar b{color:#ffe08a}
 .fl #news{top:auto;bottom:29px}@media(max-width:600px){.fl #hud{gap:0 7px;padding:4px 8px}.fl #hud b{font-size:14px;margin-left:2px}.fl #hud button{padding:0 8px}}
 #ctl{display:flex;align-items:center;gap:4px;padding:4px 8px;background:#123a6b;font-size:13px;font-weight:900;justify-content:center}.help #ctl{display:none}#ctl span{white-space:nowrap;margin:0 2px 0 4px}#ctl button{min-height:44px;min-width:40px;padding:0 7px;border-radius:10px;background:#2a5a96;font-weight:900;font-size:13px;white-space:nowrap}#ctl .on{background:var(--glow);color:var(--ink)}#ctl small{font-size:13px;color:#c9dcf4;margin-left:6px}
-.rvw{font-size:14px;line-height:1.5;margin:8px 0}.gh{font-size:15px;font-weight:900;margin:14px 0 6px}.sr{background:#0f3262;border-radius:12px;margin-bottom:7px;overflow:hidden}.sr.ng{background:#5c2230}
+.rvw{font-size:14px;line-height:1.5;margin:8px 0}.ldr{background:#0f3262;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;line-height:1.55}.ldr .dn{color:#ffb3a3}.ldp{font-size:13px;line-height:1.5;margin:8px 0 0}
+.gh{font-size:15px;font-weight:900;margin:14px 0 6px}.sr{background:#0f3262;border-radius:12px;margin-bottom:7px;overflow:hidden}.sr.ng{background:#5c2230}
 .sh{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;min-height:60px;padding:8px 12px;text-align:left;background:none;color:#fff;align-items:center}.sh .nm{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center}.sh strong{font-size:16px;font-weight:900}.sh small{font-size:13px;color:#c9dcf4}.sh em{font-style:normal;font-size:13px;font-weight:900;border-radius:6px;padding:1px 7px;background:var(--warn);color:#fff}.sh em.ok{background:var(--glow);color:var(--ink)}.sh em.of{background:#c9dcf4;color:var(--ink)}
 .sh .mn{grid-column:1;display:flex;gap:14px;font-size:13px;color:#dce8f8}.sh .mn b{margin-left:4px;font-size:15px;color:#fff}.sh .lw b{color:#ffd98a;text-decoration:underline}.sh>i{grid-column:2;grid-row:1/3;font-style:normal;font-size:12px;color:#c9dcf4}.st.one{border:0;padding:0 12px 12px}
 .st{border-bottom:1px solid #2f5f9c;padding:10px 0}.st .hd{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;font-size:14px}.st .hd strong{font-size:16px}.st .pm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 14px;margin:6px 0;font-size:13px}.st .pm div{display:grid;grid-template-columns:3.4em 1fr 2em;gap:5px;align-items:center}.st .pm span{height:8px;border-radius:4px;background:#0a1f3d;overflow:hidden}.st .pm i{display:block;height:100%;background:var(--glow)}.st .pm .hp i{background:#7fc08a}.st .pm .lw i{background:#ff7a59}.st .pm b{text-align:right}
@@ -188,10 +193,11 @@ const staffUI=y=>{const n=S.up.cook+S.up.hall,z=sz(),l=list();const hire=`<div c
  const grp=k=>{const m=l.filter(b=>b.k===k);return m.length?`<h3 class="gh">${k==='cook'?'厨房':'ホール'}　${m.length}人</h3>${m.map(row).join('')}`:''};
  return hire+grp('cook')+grp('hall')};
 /* 営業中に変わり続けるので、ボタンのある一覧とは分けて描く */
-const revUI=()=>S.up.cook+S.up.hall?`<p class="rvw" style="margin-top:0"><b>きょうの客の評価　${S.d.n&&S.d.rs?Math.round(S.d.rs/S.d.n)+'点':'まだなし'}</b><br>評判は、この点数に少しずつ近づきます。</p>`:'';
+const sn=v=>(v<0?'−':'＋')+Math.abs(v).toFixed(1),leadT=b=>{const l=leadOf(b);return`伸びの速さ：速さ${l.sp.toFixed(1)}倍・丁寧さ${l.ca.toFixed(1)}倍・愛嬌${l.ch.toFixed(1)}倍<br>毎日：満足${sn(l.sa)}・お店愛${sn(l.lo)}`};
+const revUI=()=>(N2()&&S.up.cook+S.up.hall?`<div class="ldr"><b>${leader()?'店長 '+leader().n+' がスタッフに与える影響':bossOf(S)?'店長が休みなので、影響はありません':'店長がいないので、影響はありません'}</b>${leader()?`<br>${leadT(leader())}${mood(leader())<1?'<br><b class="dn">店長の体調や不満で、効き目が落ちています</b>':''}`:''}</div>`:'')+(S.up.cook+S.up.hall?`<p class="rvw" style="margin-top:0"><b>きょうの客の評価　${S.d.n&&S.d.rs?Math.round(S.d.rs/S.d.n)+'点':'まだなし'}</b><br>評判は、この点数に少しずつ近づきます。</p>`:'');
 function act(d){if(d.hr)setHour(d.hr[0],d.hr[1]==='+'?1:-1);else{const x=S.staff[d.k]?.[+d.i];if(!x)return;if(d.sf==='up')train1(d.k,+d.i);else if(d.sf==='role')swapRole(d.k,+d.i);else{x.off=!x.off;if(F)syncA()}}}
 function hire(y){const k=S.hk;return`<h2>${k==='cook'?'厨房':'ホール'}のバイトを選ぶ</h2><p>採用費は、日給1日分です。</p>${candF(k).map((c,i)=>{const{x,pay}=peek(c,k);return`<div class="hr"><div><b>${c.n}</b>（${TR[c.t].n}）<br>速さ${x.sp}・丁寧さ${x.ca}<br>愛嬌${x.ch}・店への愛${x.lo}</div><button data-hire="${i}" ${S.money<pay?'disabled style="opacity:.45"':''}>${y(pay)}</button></div>`}).join('')}<button data-go="play" style="background:var(--wood)">今はやめる</button>`}
 function info(put){const h=hourNow(),q=F?F.g.filter(g=>g.s==='queue').length:0,inn=F?F.g.filter(g=>['sit','wait','eat','walk','tick'].includes(g.s)).length:0;put('tbar',`<span><b>${part(h)} ${H12(Math.min(Math.floor(h),S.hr.c))}</b>${h>=S.hr.c?'　閉店':''}</span>${S.today?`<span>${evd().n}</span>`:''}<span>店内 ${inn}／${sz().seats}人</span><span>行列 ${q}人</span><span>丼の残り ${F?F.clean:0}</span>`)}
 const cnt=()=>F?[F.g.filter(g=>g.s==='sit'&&!g.at).length,F.ord.filter(o=>!o.by).length,F.pass.filter(b=>!b.r).length,F.s.filter(s=>s.d&&!s.r).length]:[0,0,0,0];
 const use=(c,p,fn)=>{const a=cx,f=F;cx=c;F={ph:p,pops:[]};try{fn({man1,tag,bar,txt,R,O,RR,HAIR,SK,bowlS})}finally{cx=a;F=f}};
-return{pick,alerts,revUI,use,ctl,init,render,staffUI,hrUI,act,hire,info,cnt}})();
+return{leadT,pick,alerts,revUI,use,ctl,init,render,staffUI,hrUI,act,hire,info,cnt}})();

@@ -103,7 +103,7 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1f
 #card .warn{background:var(--ink);color:var(--ok);padding:8px 12px;border-radius:10px;font-weight:700}
 </style>
 <aside id="shop"><div id="goal"></div><div id="stp"></div><div id="stabs" role="tablist"></div>
-<div data-pane="st"><div id="revp"></div><div id="staffp"></div><details class="tie"><summary>数値のつながりを見る</summary><ul><li>長く働くと、健康と満足が下がります。休むと戻ります。</li><li>健康が下がると、満足・速さ・丁寧さ・成長が落ちます。</li><li>満足が下がると、お店愛・接客・成長・体の回復が落ちます。</li><li>お店愛が高いと、満足が上がり、早く成長します。</li><li>仲間の愛嬌が高い店では、みんなの満足が上がります。</li><li>満足・お店愛・健康が低いほど、辞めやすくなります。</li></ul></details></div>
+<div data-pane="st"><div id="revp"></div><div id="staffp"></div><details class="tie"><summary>数値のつながりを見る</summary><ul><li>長く働くと、健康と満足が下がります。休むと戻ります。</li><li>健康が下がると、満足・速さ・丁寧さ・成長が落ちます。</li><li>満足が下がると、お店愛・接客・成長・体の回復が落ちます。</li><li>お店愛が高いと、満足が上がり、早く成長します。</li><li>仲間の愛嬌が高い店では、みんなの満足が上がります。</li><li>満足・お店愛・健康が低いほど、辞めやすくなります。</li><li>2章では、店長の速さ・丁寧さ・愛嬌が高いほど、スタッフの同じ力が早く伸びます。店長の愛嬌は満足を、お店愛はお店愛を上げます。</li><li>店長が疲れたり不満をためたりすると、この効き目は落ちます。スタッフの満足は、店長の満足にも響きます。</li></ul></details></div>
 <div data-pane="eq" hidden><div id="ups"></div></div>
 <div data-pane="ta" hidden><p>レシピは、間違えずに自分で5杯作るごとに1つ、食通を満足させても手に入ります。</p><div id="recs"></div><div id="sigb"></div></div>
 <div data-pane="mo" hidden><h2>営業時間</h2><p style="font-size:14px;margin:0">変えた時間は、明日から使われます。</p><div id="hrsp"></div><div id="loan"></div><button id="reset">最初からやり直す</button></div>
@@ -187,18 +187,18 @@ function borrow(part){const room=loanMax()-(S.loan||0),a=part===1?man(room):Math
 function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Math.ceil(l*part)));if(a<=0||S.money<a)return false;S.loan=l-a;S.money-=a;return true}
 /*/L*/
 </script>
-<script src="extra.js?v=2.1"></script>
-<script src="sound.js?v=2.1"></script>
-<script src="story.js?v=2.1"></script>
-<script src="ch2.js?v=2.1"></script>
-<script src="ch3.js?v=2.1"></script>
-<script src="daily.js?v=2.1"></script>
-<script src="floor.js?v=2.1"></script>
-<script src="stores.js?v=2.1"></script><script src="rival.js?v=2.1"></script>
-<script src="friends.js?v=2.1"></script>
-<script src="home.js?v=2.1"></script>
-<script src="guide.js?v=2.1"></script>
-<script src="update.js?v=2.1"></script>
+<script src="extra.js?v=2.2"></script>
+<script src="sound.js?v=2.2"></script>
+<script src="story.js?v=2.2"></script>
+<script src="ch2.js?v=2.2"></script>
+<script src="ch3.js?v=2.2"></script>
+<script src="daily.js?v=2.2"></script>
+<script src="floor.js?v=2.2"></script>
+<script src="stores.js?v=2.2"></script><script src="rival.js?v=2.2"></script>
+<script src="friends.js?v=2.2"></script>
+<script src="home.js?v=2.2"></script>
+<script src="guide.js?v=2.2"></script>
+<script src="update.js?v=2.2"></script>
 <script>{
 const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
 const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];

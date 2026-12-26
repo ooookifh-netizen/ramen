@@ -77,11 +77,12 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1f
 #picks button{min-height:58px;border-radius:12px;font-weight:900;font-size:13px;line-height:1.2;white-space:nowrap;letter-spacing:-.04em;color:var(--ink);background:#d6e6fb;border-bottom:4px solid #8fb4e6;padding:4px 2px}#picks button:active{transform:translateY(3px);border-bottom-width:1px}
 #picks button i{display:block;width:26px;height:14px;border-radius:7px;margin:0 auto 4px;border:2px solid var(--ink)}#picks .off{opacity:.38}#picks .bad{background:#ff8d78}
 </style>
-<div id="tabs"><button data-tab="k" class="on">厨房</button><button data-tab="s">強化する</button></div>
+<div id="tabs"><button data-tab="k" class="on">厨房</button><button data-tab="s" id="tabS">強化する</button></div>
 <section id="kitchen"><div id="ticket"></div><div id="picks"></div></section></div>
 <style>
 #shop{background:#123a6b;padding:14px 12px 24px}#shop h2{font-size:21px;margin:4px 0 8px}#shop h2+p{margin:0 0 10px;font-size:14px}
 .up{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:9px 0;border-bottom:1px solid #2f5f9c}
+.up.can{background:#1c4f91;border:2px solid var(--glow);border-radius:12px;padding:9px 10px;margin:7px 0}.up em{font-style:normal;display:table;font-size:13px;font-weight:900;background:var(--glow);color:var(--ink);border-radius:6px;padding:1px 7px;margin-bottom:3px}.tie{margin:14px 0;font-size:14px;line-height:1.6}.tie summary{min-height:44px;display:flex;align-items:center;font-weight:900;text-decoration:underline;cursor:pointer}.tie ul{margin:0;padding-left:1.3em}.bdg{display:inline-block;min-width:20px;border-radius:10px;padding:0 5px;margin-left:4px;font-size:13px;line-height:20px;font-weight:900;background:var(--glow);color:var(--ink)}.bdg.r{background:var(--warn);color:#fff}#stabs button{line-height:1.2}#stabs .bdg{margin:0;display:table;margin:1px auto 0}
 .up strong{font-weight:900}.up small{font-size:13px;color:#c9dcf4;display:block}.up button{background:var(--glow);color:var(--ink);border-radius:12px;min-width:104px;min-height:48px;font-weight:900;padding:4px 10px}.up button:disabled{background:#2a5a96;color:#b9cfe9;cursor:default}
 #goal{background:var(--red);color:#fff;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-weight:700;font-size:15px}
 .ln{display:grid;grid-template-columns:1fr 1fr;gap:7px}.ln button{background:var(--glow);color:var(--ink);border-radius:12px;min-height:46px;font-weight:900;font-size:14px;padding:4px}.ln button:disabled{background:#2a5a96;color:#b9cfe9;cursor:default}
@@ -102,7 +103,7 @@ main{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1f
 #card .warn{background:var(--ink);color:var(--ok);padding:8px 12px;border-radius:10px;font-weight:700}
 </style>
 <aside id="shop"><div id="goal"></div><div id="stp"></div><div id="stabs" role="tablist"></div>
-<div data-pane="st"><div id="staffp"></div></div>
+<div data-pane="st"><div id="staffp"></div><details class="tie"><summary>数値のつながりを見る</summary><ul><li>長く働くと、健康と満足が下がります。休むと戻ります。</li><li>健康が下がると、満足・速さ・丁寧さ・成長が落ちます。</li><li>満足が下がると、お店愛・接客・成長・体の回復が落ちます。</li><li>お店愛が高いと、満足が上がり、早く成長します。</li><li>仲間の愛嬌が高い店では、みんなの満足が上がります。</li><li>満足・お店愛・健康が低いほど、辞めやすくなります。</li></ul></details></div>
 <div data-pane="eq" hidden><div id="ups"></div></div>
 <div data-pane="ta" hidden><p>レシピは、間違えずに自分で5杯作るごとに1つ、食通を満足させても手に入ります。</p><div id="recs"></div><div id="sigb"></div></div>
 <div data-pane="mo" hidden><h2>営業時間</h2><p style="font-size:14px;margin:0">変えた時間は、明日から使われます。</p><div id="hrsp"></div><div id="loan"></div><button id="reset">最初からやり直す</button></div>
@@ -185,18 +186,18 @@ function borrow(part){const room=loanMax()-(S.loan||0),a=part===1?man(room):Math
 function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Math.ceil(l*part)));if(a<=0||S.money<a)return false;S.loan=l-a;S.money-=a;return true}
 /*/L*/
 </script>
-<script src="extra.js?v=1.8"></script>
-<script src="sound.js?v=1.8"></script>
-<script src="story.js?v=1.8"></script>
-<script src="ch2.js?v=1.8"></script>
-<script src="ch3.js?v=1.8"></script>
-<script src="daily.js?v=1.8"></script>
-<script src="floor.js?v=1.8"></script>
-<script src="stores.js?v=1.8"></script>
-<script src="friends.js?v=1.8"></script>
-<script src="home.js?v=1.8"></script>
-<script src="guide.js?v=1.8"></script>
-<script src="update.js?v=1.8"></script>
+<script src="extra.js?v=1.9"></script>
+<script src="sound.js?v=1.9"></script>
+<script src="story.js?v=1.9"></script>
+<script src="ch2.js?v=1.9"></script>
+<script src="ch3.js?v=1.9"></script>
+<script src="daily.js?v=1.9"></script>
+<script src="floor.js?v=1.9"></script>
+<script src="stores.js?v=1.9"></script>
+<script src="friends.js?v=1.9"></script>
+<script src="home.js?v=1.9"></script>
+<script src="guide.js?v=1.9"></script>
+<script src="update.js?v=1.9"></script>
 <script>{
 const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
 const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];
@@ -240,8 +241,8 @@ function draw(){document.body.classList.toggle('n2',S.ch===2);document.body.clas
  put('ticket',a?`${bowl(a.o,a.k)}<div><p>${a.vip?'<b>食通の注文</b>（素早く正確に）':a.reg!==undefined?`<b>${RGL[a.reg].n}</b>（${RGL[a.reg].j}）`:a.sig?`<b>看板商品「${esc(S.sig.n)}」</b>`:'注文'}${a.miss?'　間違えたのでチップなし':''}</p><ol>${a.reg!==undefined&&S.regs[a.reg]>1?'<li>いつもの</li>'+[N,SP,T].map((l,i)=>i<a.k?`<li class="done">${l[a.o[i]]}</li>`:'').join(''):[N,SP,T].map((l,i)=>`<li class="${i<a.k?'done':''}">${l[a.o[i]]}</li>`).join('')}</ol>${S.combo>1?`<p style="color:#b3200c;font-weight:900">コンボ ${S.combo}　チップ${tipX().toFixed(1)}倍</p>`:''}</div>`:`${bowl([0,0,0],0)}<p>${cnt[2]?'できた丼を配りましょう。':cnt[0]?'「注文をとる」を押しましょう。':cnt[3]?'席を片付けましょう。':cooking?'バイトが調理中です。':'手が空いています。'}</p>`);
  const row=(l,r,cs)=>'<div>'+l.map((x,i)=>r===1&&!soups().includes(i)?'':`<button data-r="${r}" data-v="${i}" class="${a&&a.k===r?'':'off'}"><i style="background:${cs[i]}"></i>${x}</button>`).join('')+'</div>';
  put('picks',row(N,0,['#fff1b8','#ffd04f'])+row(SP,1,SC)+row(T,2,['#e59a7c','#ff9d1e','#4f9a3a','#1d3029']));
- const ups=(o,l,cur,u)=>Object.entries(o).map(([k,x])=>{const c=x.c[l[k]];return`<div class="up"><div><strong>${x.n}</strong>　Lv.${l[k]}<small>${x.d}${x.w?`（日給${x.w}円から。毎日成長する）${l[k]?crewOf(k).map(p=>`<br>${p.n}：${TR[p.t].n}、速さ${Math.round(p.sp*100)}%、日給${yen(Math.round(p.pay*x.w/10)*10)}`).join(''):''}`:''}</small></div><button data-buy="${k}" ${c===undefined||cur<c?'disabled':''}>${c===undefined?'最大':u(c)}</button></div>`}).join('');
- put('stp',N2()?NV.top(yen):'');if(S.tut===8)pane='st';put('stabs',PANES.map(([k,l])=>`<button role="tab" data-pn="${k}" aria-selected="${k===pane}" class="${k===pane?'on':''}">${l}</button>`).join(''));document.querySelectorAll('#shop [data-pane]').forEach(e=>e.hidden=e.dataset.pane!==pane);$('stabs').style.top=(innerWidth<900?$('tabs').getBoundingClientRect().height+52:52)+'px';put('staffp',FV.staffUI(yen));put('hrsp',FV.hrUI());put('ups',ups({noodle:U.noodle,ticket:U.ticket,dish:U.dish,seat:U.seat,sign:U.sign},S.up,S.money,yen));put('recs',ups(R,S.rec,S.rp,c=>'レシピ '+c));
+ const ups=(o,l,cur,u)=>Object.entries(o).map(([k,x])=>{const c=x.c[l[k]];const can=c!==undefined&&cur>=c;return`<div class="up ${can?'can':''}"><div>${can?'<em>強化できます</em>':''}<strong>${x.n}</strong>　Lv.${l[k]}<small>${x.d}${x.w?`（日給${x.w}円から。毎日成長する）${l[k]?crewOf(k).map(p=>`<br>${p.n}：${TR[p.t].n}、速さ${Math.round(p.sp*100)}%、日給${yen(Math.round(p.pay*x.w/10)*10)}`).join(''):''}`:''}</small></div><button data-buy="${k}" ${c===undefined||cur<c?'disabled':''}>${c===undefined?'最大':u(c)}</button></div>`}).join('');
+ put('stp',N2()?NV.top(yen):'');if(S.tut===8)pane='st';document.querySelectorAll('#shop [data-pane]').forEach(e=>e.hidden=e.dataset.pane!==pane);$('stabs').style.top=(innerWidth<900?$('tabs').getBoundingClientRect().height+52:52)+'px';put('staffp',FV.staffUI(yen));put('hrsp',FV.hrUI());put('ups',ups({noodle:U.noodle,ticket:U.ticket,dish:U.dish,seat:U.seat,sign:U.sign},S.up,S.money,yen));put('recs',ups(R,S.rec,S.rp,c=>'レシピ '+c));{const cn=id=>document.querySelectorAll(`#${id} .can`).length,B={st:FV.alerts(),eq:cn('ups'),ta:cn('recs')},bg=(n,r,t)=>n?`<span class="bdg ${r?'r':''}" aria-label="${t}${n}件">${r?'!':''}${n}</span>`:'';put('stabs',PANES.map(([k,l])=>`<button role="tab" data-pn="${k}" aria-selected="${k===pane}" class="${k===pane?'on':''}">${l}${bg(B[k],k==='st',k==='st'?'異常':'強化できる')}</button>`).join(''));put('tabS','強化する'+bg(B.st,1,'異常')+bg(B.eq+B.ta,0,'強化できる'))}
  put('goal',N2()?NV.goal(yen):S.clear?'1章クリア済み。このまま店を育てられます。<br><button data-go="ch2" style="background:var(--cream);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;margin-top:6px;font-weight:900">2章へ進む</button>':S.boss?`1章の目標：大型店（30席）にして、2号店の開店資金をためる<br>今の店：${sz().n}（${sz().seats}席）<br>${yen(Math.max(0,own1()))}／${yen(FUND)}（借りたお金は数えません）`:`最初の目標：店長になる<br>4つの自動化をそろえましょう（今 ${AUTO4.filter(k=>S.up[k]).length}／4）<br>${AUTO4.map(k=>(S.up[k]?'済 ':'未 ')+U[k].n).join('　')}`);
  put('loan',loanUI(yen,'日'));put('regb',regUI());if(sig.sigb!==sigUI()){put('sigb',sigUI());$('signame').value=sg.n}
  const nw=S.ev?(S.ev.k==='tv'?'テレビ局が取材したいそうです。<div><button data-ans="0">受ける（客が殺到）</button><button data-ans="1">断る（評判が少し上がる）</button></div>':'食材の匂いが少しおかしい。食中毒の疑いがあります。<div><button data-ans="0">全部入れ替える</button><button data-ans="1">このまま使う</button></div>'):newsT>0?news:'';
@@ -297,7 +298,7 @@ function go(e,el){const d=el.dataset,pre={money:S.money,rp:S.rp,dirty:S.seats.fi
  else if(d.card){if(d.card==='text')copyCard(el);else{S.back=S.mode;S.mode='card'}}
  else if(d.seat){const i=+d.seat;order(1,i)||serve(i,1)||clean(i,1)}
  else if(d.pn){pane=d.pn;const t=$('stabs').getBoundingClientRect().top;if(t<0||innerWidth<900)$('stabs').scrollIntoView({block:'nearest'})}
- else if(d.sp)FV.pick(d.sp);
+ else if(d.sp)FV.pick(d.sp,1);
  else if(d.tu){TU.click(d.tu);paused=false;save()}
  else if(d.mx)MX.click(d.mx,el,save);
  else if(d.hm){HM.click(d.hm);if(d.hm==='play')paused=false;save()}

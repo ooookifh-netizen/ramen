@@ -39,7 +39,7 @@ function tick2(dt){const c=S.c;c.t+=dt;c.nt-=dt;const x=c.t/D2,L=c.sy;
  if(L.ck){c.acc.ck+=dt;if(c.acc.ck>=[5,2.6,1.2][L.truck]){const s=c.st.filter(s=>s.food<60).sort((a,b)=>a.food-b.food)[0];if(s){fix('food',s);c.acc.ck=0}}}
  if(L.hr){c.acc.hr+=dt;if(c.acc.hr>=5){const s=c.st.filter(s=>s.staff<NEED).sort((a,b)=>a.staff-b.staff)[0];if(s){fix('staff',s);c.acc.hr=0}}}
  for(const s of c.st){const y=ty(s),m=s.m,hon=s.i===0;s.cool=Math.max(0,s.cool-dt);s.rival=Math.max(0,s.rival-dt);s.cut=Math.max(0,s.cut-dt);
-  const dem=(y.d+(hon?S.up.sign*5:0))*wave(lot(s).ty,x)*(.4+s.rep*.009)*crowd(s.i)*pm('dem')*kuro(s.i)*(m.fav===lot(s).ty?1.15:1)*(s.rival>0&&!s.cut?.6:1)/D2;
+  const dem=(y.d+(hon?S.up.sign*5:0))*wave(lot(s).ty,x)*(.4+s.rep*.009)*crowd(s.i)*pm('dem')*(m.fav===lot(s).ty?1.15:1)*(s.rival>0&&!s.cut?.6:1)/D2;
   const lv=S.up,cap=s.food>0?(105+m.sp*13+(hon?(lv.cook+lv.hall+lv.dish+lv.ticket+lv.noodle)*4:0))*s.staff/NEED*1.25/D2:0,sv=Math.min(dem,cap)*dt;
   s.food=Math.max(0,s.food-sv*1.05);const g=sv*unit(s),f=sv*(FOOD+30);s.sale+=g;s.cost+=f;S.money+=g-f;s.n+=sv;S.tot+=sv;
   s.q=Math.max([0,42,55,68][L.manual],s.q-(17-m.ta*2.2)*pm('dq')*(1-.25*L.manual)*dt/D2);

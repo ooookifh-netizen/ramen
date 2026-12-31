@@ -119,7 +119,7 @@ const U={
  cook:{n:'厨房バイト',c:[8000,20000,40000,75000],d:'ラーメンを自動で作る。作りかけも2秒後に引き継ぐ',w:1000},
  hall:{n:'ホールバイト',c:[13000,26000,45000,80000],d:'できた丼を自動で運ぶ',w:800},
  noodle:{n:'製麺機',c:[8000,16000,32000,55000],d:'麺を自動で作る。レベルが上がるほど速い'},
- ticket:{n:'券売機',c:[10000,18000,34000,58000],d:'客が入口で注文する。レベルが上がるほど速い'},
+ ticket:{n:'券売機',c:[10000,18000,34000,58000],d:'客が入口で注文する。レベルが上がるほど速い。最大で4人が同時に買える'},
  dish:{n:'食洗機',c:[9000,17000,33000,56000],d:'返ってきた丼を自動で洗う。レベルが上がるほど速い'},
  seat:{n:'店を広げる',c:[12000,36000,85000],d:'席と雇える人数が増える。家賃も上がる'},
  sign:{n:'看板',c:[4000,10000,22000,45000],d:'来る客が増える'}};
@@ -188,18 +188,18 @@ function borrow(part){const room=loanMax()-(S.loan||0),a=part===1?man(room):Math
 function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Math.ceil(l*part)));if(a<=0||S.money<a)return false;S.loan=l-a;S.money-=a;return true}
 /*/L*/
 </script>
-<script src="extra.js?v=2.9"></script>
-<script src="sound.js?v=2.9"></script>
-<script src="story.js?v=2.9"></script>
-<script src="ch2.js?v=2.9"></script>
-<script src="ch3.js?v=2.9"></script>
-<script src="daily.js?v=2.9"></script>
-<script src="floor.js?v=2.9"></script>
-<script src="stores.js?v=2.9"></script><script src="rival.js?v=2.9"></script><script src="plus.js?v=2.9"></script>
-<script src="friends.js?v=2.9"></script>
-<script src="home.js?v=2.9"></script>
-<script src="guide.js?v=2.9"></script><script src="cloud.js?v=2.9"></script>
-<script src="update.js?v=2.9"></script>
+<script src="extra.js?v=2.9.1"></script>
+<script src="sound.js?v=2.9.1"></script>
+<script src="story.js?v=2.9.1"></script>
+<script src="ch2.js?v=2.9.1"></script>
+<script src="ch3.js?v=2.9.1"></script>
+<script src="daily.js?v=2.9.1"></script>
+<script src="floor.js?v=2.9.1"></script>
+<script src="stores.js?v=2.9.1"></script><script src="rival.js?v=2.9.1"></script><script src="plus.js?v=2.9.1"></script>
+<script src="friends.js?v=2.9.1"></script>
+<script src="home.js?v=2.9.1"></script>
+<script src="guide.js?v=2.9.1"></script><script src="cloud.js?v=2.9.1"></script>
+<script src="update.js?v=2.9.1"></script>
 <script>{
 const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
 const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];

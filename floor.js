@@ -2,7 +2,7 @@
 /*LF*/
 const FL=()=>S.ch!==3&&!S.help,HOUR=7,FOOD1=200;
 const SIZE=[{n:'屋台',seats:5,max:2,rent:700,dem:.2,b:9},{n:'小さな店',seats:10,max:4,rent:1500,dem:.42,b:17},{n:'店舗',seats:18,max:7,rent:3000,dem:.85,b:30},{n:'大型店',seats:30,max:10,rent:5500,dem:1.5,b:48}];
-const sz=()=>SIZE[S.up.seat],MT={noodle:[0,2.4,1.3,.75,.42],ticket:[0,2.4,1.3,.75,.4],dish:[0,2.6,1.4,.8,.42]};
+const sz=()=>SIZE[S.up.seat],MT={noodle:[0,2.4,1.3,.75,.42],ticket:[0,2.4,1.3,.75,.2],dish:[0,2.6,1.4,.8,.42]};
 /* 時間帯：朝・昼・晩。1時間=8秒 */
 const hourNow=()=>S.hr.o+S.t/HOUR,part=h=>h<11?'朝':h<17?'昼':'晩',hourF=h=>h<7?.3:h<9?.65:h<11?.4:h<14?1.45:h<17?.55:h<21?1.3:h<23?.7:.45;
 const H12=h=>(h>=24?'翌'+(h-24):h)+'時',hoursOf=r=>r.c-r.o;
@@ -100,6 +100,7 @@ function runA(a,dt){const v=(a.w?112*spd(a.w):165)*dt/dt;if(!a.st.length){a.role
  const s=a.st[0];if(s.dyn){const to=s.dyn();if(!to){a.st.shift();return}s.go=to;s.dyn=null}
  if(s.go){if(!s.on){a.pth=route(a,s.go);s.on=1}a.mv=1;if(walk(a,v,dt)){a.al=s.go.al;a.mv=0;a.st.shift()}}
  else{if(S.stop>0&&s.n==='cook')return;s.e=(s.e||0)+dt;a.pr=s.n?s.e/s.t:0;if(s.e>=s.t){a.st.shift();a.pr=0;s.f?.();if(!a.st.length&&a.act!=='sit')a.act=''}}}
+const tkM=()=>S.up.ticket>3;
 /* ---- 時間を進める ---- */
 function tickF(dt){migrate();if(!F||F.own!==S||F.z!==S.up.seat)build();S.t+=dt;F.ph+=dt;F.idle+=dt;if(!BG)for(const k of['tv','stop'])S[k]=Math.max(0,S[k]-dt);const h=hourNow(),open=h<S.hr.c,seats=F.s.length;if(!BG)S.rush=hourF(h)>1&&open?.2:0;
  for(const[q,m]of[[12,'昼の混雑が始まります'],[18,'晩の混雑が始まります']])if(h>=q&&h-dt/HOUR<q&&open&&S.hr.o<q&&!BG)fx('say',m);
@@ -107,10 +108,13 @@ function tickF(dt){migrate();if(!F||F.own!==S||F.z!==S.up.seat)build();S.t+=dt;F
   if(!BG&&S.regT&&S.t>=S.regT){const l=RGL.map((_,i)=>i).filter(i=>S.regs[i]<5),r=rnd(l.length?l:[0,1,2,3]);S.regT=0;arrive({reg:r});F.g.unshift(F.g.pop());fx('say',RGL[r].n+'が来ました')}}
  else for(const g of F.g)if(g.s==='queue'){g.s='leave';g.pth=[[-24,F.fb+27]]}
  /* 客 */
- const qs=F.g.filter(g=>g.s==='queue');qs.forEach((g,i)=>{g.pth=[[Math.min(350,46+i*19),F.fb+27]];walk(g,135,dt);g.p-=dt;if(g.p<=0)lost(g)});
- const q0=qs.find(g=>g.s==='queue'&&g.x<70);if(q0&&(!S.up.ticket||F.g.filter(g=>g.s==='tick').length<3)){const i=F.s.findIndex(s=>!s.g&&!s.d);if(i>=0){q0.seat=i;F.s[i].g=q0.id;q0.pth=[[DOOR.x,F.fb+27],[DOOR.x,yOf(F.la)]];q0.al=F.la;if(S.up.ticket){q0.s='tick'}else{q0.s='walk';q0.nx=1}}}
- for(const g of F.g){if(g.s==='tick'){if(walk(g,95,dt)&&!F.tk){F.tk=g.id;F.ptk=0;g.pth=[[50,yOf(F.la)]]}else if(F.tk===g.id&&!g.pth?.length){F.ptk+=dt/MT.ticket[S.up.ticket];if(F.ptk>=1){ordered(g);F.tk=null;F.ptk=0;g.nx=1}}}
-  else if(g.s==='walk'){if(g.nx&&!g.pth?.length){const s=F.s[g.seat];g.pth=route(g,{x:s.x,y:s.y,al:s.al});g.nx=0}else if(walk(g,85,dt)&&!g.nx){const s=F.s[g.seat];g.x=s.x;g.y=s.y;if(g.o)g.s='wait';else{g.s='sit';g.m=g.p=34*ptM()}}}
+ const qs=F.g.filter(g=>g.s==='queue');qs.forEach((g,i)=>{g.pth=[[Math.min(350,46+i*19),F.fb+27]];walk(g,tkM()?230:135,dt);g.p-=dt;if(g.p<=0)lost(g)});
+ /* 券売機が最大なら、4人まで同時に買え、空いた席へ続けて案内する */
+ const seatIn=q0=>{const i=F.s.findIndex(s=>!s.g&&!s.d);if(i<0)return false;q0.seat=i;F.s[i].g=q0.id;q0.pth=[[DOOR.x,F.fb+27],[DOOR.x,yOf(F.la)]];q0.al=F.la;if(S.up.ticket){q0.s='tick'}else{q0.s='walk';q0.nx=1}return true};
+ if(tkM()){for(const g of qs)if(g.s==='queue'&&g.x<150&&!seatIn(g))break}else{const q0=qs.find(g=>g.s==='queue'&&g.x<70);if(q0&&(!S.up.ticket||F.g.filter(g=>g.s==='tick').length<3))seatIn(q0)}
+ for(const g of F.g){if(g.s==='tick'&&tkM()){if(walk(g,230,dt)){if(g.tp===undefined){if(F.g.filter(z=>z.tp!==undefined).length<4){g.tp=0;g.pth=[[42+g.id%4*8,yOf(F.la)]]}}else if((g.tp+=dt/MT.ticket[4])>=1){ordered(g);delete g.tp;g.nx=1}}}
+  else if(g.s==='tick'){if(walk(g,95,dt)&&!F.tk){F.tk=g.id;F.ptk=0;g.pth=[[50,yOf(F.la)]]}else if(F.tk===g.id&&!g.pth?.length){F.ptk+=dt/MT.ticket[S.up.ticket];if(F.ptk>=1){ordered(g);F.tk=null;F.ptk=0;g.nx=1}}}
+  else if(g.s==='walk'){if(g.nx&&!g.pth?.length){const s=F.s[g.seat];g.pth=route(g,{x:s.x,y:s.y,al:s.al});g.nx=0}else if(walk(g,tkM()?170:85,dt)&&!g.nx){const s=F.s[g.seat];g.x=s.x;g.y=s.y;if(g.o)g.s='wait';else{g.s='sit';g.m=g.p=34*ptM()}}}
   else if(g.s==='sit'||g.s==='wait'){g.p-=dt;if(g.p<=0)lost(g)}
   else if(g.s==='eat'){if((g.e-=dt)<=0)gone(g)}
   else if(g.s==='leave'&&walk(g,90,dt))g.x=-99}
@@ -169,7 +173,7 @@ function render(){if(!F)return;const H=F.fb+48,r=Math.min(2.5,(cv.clientWidth||3
   L.push([s.f<0?s.y-(s.t===undefined?18.9:-.1):s.y+20,()=>{const by=s.t===undefined?78:s.f>0?s.y+15:s.y-27;if(here&&g.s==='eat')bowlS(s.x,by,g.o);if(s.d)bowlS(s.x,by,null,0)}]);
   if(here&&g.s!=='eat')L.push([900+i,()=>{const ty=s.y-(s.f<0?35:37);if(g.p/g.m<.6)bar(s.x,ty-13,20,g.p/g.m,g.p/g.m<.35?'#ff6b4d':'#fff0d6');if(g.reg!==undefined)tag(s.x,ty,RGL[g.reg].n,'#ffc46b','#35160f');else if(g.s==='sit')tag(s.x,ty,'注文')}]);if(s.d&&!s.r)L.push([899,()=>tag(s.x,s.y-24,'片付け','#8d4a2b')])});
  for(const t of F.tb)L.push([t.y+8,()=>{O(t.x,t.y+13,34,7,'#0002');RR(t.x-34,t.y-9,68,19,5,'#6b3420');RR(t.x-34,t.y-11,68,18,5,'#a65a2c')}]);
- if(u.ticket)L.push([yOf(la)+3,()=>{const y=yOf(la)+4;RR(60,y-36,20,36,3,'#d8c06a');R(63,y-33,14,8,'#35160f');for(let i=0;i<6;i++)R(63+(i%3)*5,y-22+(i>2?5:0),4,3.500,'#d93a26');bar(70,y-43,22,F.tk?F.ptk:0,'#ffe08a');dots(70,y-5,u.ticket)}]);
+ if(u.ticket)L.push([yOf(la)+3,()=>{const y=yOf(la)+4;RR(60,y-36,20,36,3,'#d8c06a');R(63,y-33,14,8,'#35160f');for(let i=0;i<6;i++)R(63+(i%3)*5,y-22+(i>2?5:0),4,3.500,'#d93a26');bar(70,y-43,22,tkM()?Math.max(0,...F.g.map(g=>g.tp||0)):F.tk?F.ptk:0,'#ffe08a');dots(70,y-5,u.ticket)}]);
  for(const g of F.g)if(['queue','tick','walk','leave'].includes(g.s))L.push([g.y,()=>{const wq=g.s==='queue';man1(g.x,g.y,{...look(g),mv:g.pth?.length&&!(wq&&Math.abs(g.pth[0][0]-g.x)<1),md:g.mad||wq&&g.p/g.m<.35?-1:1});if(g.reg!==undefined&&g.s!=='leave')tag(g.x,g.y-36,RGL[g.reg].n,'#ffc46b','#35160f')}]);
  L.push([fb,()=>{R(0,fb-3,14,8,'#6b3420');R(40,fb-3,W-40,8,'#6b3420');for(let x=60;x<W-20;x+=64)RR(x,fb-2,40,5,2,h<18&&h>=7?'#cfe0e6':'#ffd98f');RR(12,fb-16,30,11,2,'#d93a26');cx.fillStyle='#fff0d6';cx.font='900 8px "Zen Maru Gothic",sans-serif';cx.textAlign='center';cx.fillText('らーめん',27,fb-7)}]);
  const wt=F.pass.filter(b=>!b.r).length;if(wt){const by=Math.sin(F.ph*6)*1.6;L.push([950,()=>{cx.font='900 13px "Zen Maru Gothic",sans-serif';const t=wt>1?'配る '+wt:'配る',w=cx.measureText(t).width+16;RR(288-w/2,33+by,w,20,8,'#1769e0');cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.roundRect(288-w/2,33+by,w,20,8);cx.stroke();cx.fillStyle='#1769e0';cx.beginPath();cx.moveTo(283,53+by);cx.lineTo(293,53+by);cx.lineTo(288,59+by);cx.fill();cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(t,288,48+by)}])}

@@ -188,18 +188,18 @@ function borrow(part){const room=loanMax()-(S.loan||0),a=part===1?man(room):Math
 function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Math.ceil(l*part)));if(a<=0||S.money<a)return false;S.loan=l-a;S.money-=a;return true}
 /*/L*/
 </script>
-<script src="extra.js?v=3.2"></script>
-<script src="sound.js?v=3.2"></script>
-<script src="story.js?v=3.2"></script>
-<script src="ch2.js?v=3.2"></script>
-<script src="ch3.js?v=3.2"></script>
-<script src="daily.js?v=3.2"></script>
-<script src="floor.js?v=3.2"></script>
-<script src="stores.js?v=3.2"></script><script src="rival.js?v=3.2"></script><script src="plus.js?v=3.2"></script>
-<script src="friends.js?v=3.2"></script>
-<script src="home.js?v=3.2"></script>
-<script src="guide.js?v=3.2"></script><script src="cloud.js?v=3.2"></script><script src="dev.js?v=3.2"></script>
-<script src="update.js?v=3.2"></script>
+<script src="extra.js?v=3.2.1"></script>
+<script src="sound.js?v=3.2.1"></script>
+<script src="story.js?v=3.2.1"></script>
+<script src="ch2.js?v=3.2.1"></script>
+<script src="ch3.js?v=3.2.1"></script>
+<script src="daily.js?v=3.2.1"></script>
+<script src="floor.js?v=3.2.1"></script>
+<script src="stores.js?v=3.2.1"></script><script src="rival.js?v=3.2.1"></script><script src="plus.js?v=3.2.1"></script>
+<script src="friends.js?v=3.2.1"></script>
+<script src="home.js?v=3.2.1"></script>
+<script src="guide.js?v=3.2.1"></script><script src="cloud.js?v=3.2.1"></script><script src="dev.js?v=3.2.1"></script>
+<script src="update.js?v=3.2.1"></script>
 <script>{
 const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
 const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];
@@ -222,10 +222,12 @@ const shopping=()=>tab==='s'&&!S.boss&&S.ch!==3&&!BASE&&VW<900;
 let tab='k',paused=false,news='',newsT=0,seatFor=null;
 fx=(k,a,b,t)=>{if(BG)return;SND.play({clean:'clean',say:'news',pay:t?'pay':'auto',rp:'up',vip:'up',vipno:'tap',cut:'lost',lost:'lost',angry:'lost'}[k],Math.min(12,S.combo||0));if(k==='say'){news=a;newsT=3.5;return}if(FL())return;const m={pay:'+'+b+(t?'（チップ'+t+'）':''),rp:'レシピ +1',vip:'食通が大満足！ レシピ +3',vipno:'食通は普通の顔だ',cut:'コンボが途切れた',lost:'列の客が帰った',angry:'怒って帰った'}[k];
  const e=document.createElement('b');e.textContent=m;const w=$('scene').clientWidth,r=k==='lost'?{x:20,y:250}:{x:Math.min(w-150,Math.max(8,w/2+(a-2.5)*Math.min(640,w-32)/6-36)),y:k==='rp'?150:120};e.style.left=r.x+'px';e.style.top=r.y+'px';if(k==='lost'||k==='angry')e.style.color='#ffb3a3';$('fx').append(e);setTimeout(()=>e.remove(),1200)};
-function draw(){document.body.classList.toggle('n2',S.ch===2);document.body.classList.toggle('ch3',S.ch===3);document.body.classList.toggle('help',!!BASE);document.body.classList.toggle('fl',FL());if(FL())migrate();put('ctl',FV.ctl());$('upd').hidden=!UP.has();put('upd',UP.label());HM.draw(put);TU.draw(put);
+/* ボタンを押している間は画面を書き換えない（書き換えると、押したことがブラウザに無視されるため） */
+let prs=0;const held=()=>prs&&performance.now()<prs;
+function draw(){if(held())return;document.body.classList.toggle('n2',S.ch===2);document.body.classList.toggle('ch3',S.ch===3);document.body.classList.toggle('help',!!BASE);document.body.classList.toggle('fl',FL());if(FL())migrate();put('ctl',FV.ctl());$('upd').hidden=!UP.has();put('upd',UP.label());HM.draw(put);TU.draw(put);
  $('money').className=S.money<0?'neg':'';if(S.ch!==3){setT('money',yen(S.money));setT('rep',Math.round(S.rep));setT('rp',S.rp);if(!N2()&&!BASE)setT('day',S.day+'日目');if(!BASE)clk(S.t/(FL()?hoursOf(S.hr)*HOUR:DAY)*100)}
  if(N2()){setT('day',S.c.day+'日目・'+S.c.st.length+'店');put('stb',NV.bar())}
- if(S.ch===3){C3.draw();$('pause').textContent=paused?'再開':'一時停止';return modal()}
+ if(S.ch===3){C3.draw();setT('pause',paused?'再開':'一時停止');return modal()}
  if(BASE){setT('day','残り'+Math.ceil(S.help)+'秒');clk(S.help/(S.hm||30)*100)}
  const a=FL()?actF():act(),n=seatsN();let cooking=0;
  if(FL()){FV.info(put);cooking=F?F.a.some(a=>a.w&&a.act==='cook'):0}else{
@@ -254,7 +256,7 @@ function draw(){document.body.classList.toggle('n2',S.ch===2);document.body.clas
  put('loan',loanUI(yen,'日'));put('regb',regUI());if(sig.sigb!==sigUI()){put('sigb',sigUI());$('signame').value=sg.n}}
  const nw=S.ev?(S.ev.k==='tv'?'テレビ局が取材したいそうです。<div><button data-ans="0">受ける（客が殺到）</button><button data-ans="1">断る（評判が少し上がる）</button></div>':'食材の匂いが少しおかしい。食中毒の疑いがあります。<div><button data-ans="0">全部入れ替える</button><button data-ans="1">このまま使う</button></div>'):newsT>0?news:'';
  $('news').hidden=!nw;put('news',nw);
- $('pause').textContent=paused?'再開':'一時停止';put('tabK',tab!=='s'||VW>=900?'厨房':'厨房に戻る'+(shopping()?'<small>停止中</small>':''));{const h='やること'+(BASE?'':PL.badge());put('tabT',h);put('todoB',h)}modal()}
+ setT('pause',paused?'再開':'一時停止');put('tabK',tab!=='s'||VW>=900?'厨房':'厨房に戻る'+(shopping()?'<small>停止中</small>':''));{const h='やること'+(BASE?'':PL.badge());put('tabT',h);put('todoB',h)}modal()}
 const warn=()=>S.red?`<p class="warn">所持金がマイナスです。あと${3-S.red}日続くと倒産します。</p>`:'';
 function modal(){const m=S.mode;let h='';const L=S.last;
  if(m==='title')h=`${bowl([1,0,1])}<h1>深夜のラーメン屋</h1><p>注文を聞いて、作って、配って、片付ける。小さな屋台を、全国一のラーメン会社に育てましょう。</p><p><b>初めての方は、手順を見ながら始めるのがおすすめです。</b>1杯の作り方から、順番に案内します。</p><button data-tu="start">手順を見ながら始める</button><button data-go="play">すぐに始める</button><button data-hm="home" class="sk">ホームに戻る</button>`;
@@ -283,7 +285,7 @@ async function drawCard(){const c=document.createElement('canvas');c.width=1200;
 function copyCard(b){const t=`【深夜のラーメン屋】${rankOf()}\n${facts().join('\n')}${S.sig?`\n看板商品「${S.sig.n}」`:''}`;const p=navigator.clipboard?.writeText(t);(p||Promise.reject()).then(()=>b.textContent='コピーしました',()=>b.textContent='コピーできませんでした')}
 const save=()=>{if(LOCK)return;const b=BASE||S;b.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(b))}catch{}};
 let wait=0;
-function go(e,el){const d=el.dataset,pre={money:S.money,rp:S.rp,dirty:S.seats.filter(x=>x.s==='dirty').length};
+function go(e,el){prs=0;const d=el.dataset,pre={money:S.money,rp:S.rp,dirty:S.seats.filter(x=>x.s==='dirty').length};
  if(d.snd)SND.flip(d.snd);
  else if(d.tk){talkGo(d.tk);save()}
  else if(d.fr){FR.click(d.fr,el);if(d.fr==='back'&&S.mode==='play'&&!HM.show())paused=true;save()}
@@ -324,6 +326,8 @@ function go(e,el){const d=el.dataset,pre={money:S.money,rp:S.rp,dirty:S.seats.fi
 /* 操作系は押した瞬間に反応させ、購入や画面切替は誤操作防止のためクリックで受ける */
 const quick=el=>el.dataset.seat||el.dataset.do||el.dataset.r;
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('button');if(el&&!el.disabled&&quick(el)&&e.button===0)go(e,el)});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('button');if(el&&!quick(el))prs=performance.now()+1500},true);
+document.addEventListener('pointerup',()=>{if(prs)prs=performance.now()+150},true);document.addEventListener('pointercancel',()=>{prs=0},true);
 document.addEventListener('click',e=>{const el=e.target.closest('button');if(el&&!el.disabled&&(!quick(el)||e.detail===0))go(e,el)});
 document.addEventListener('input',e=>{if(e.target.id==='signame')sg.n=e.target.value});
 let last=0,sv=0;
@@ -338,7 +342,7 @@ function loop(){const now=performance.now(),dt=Math.min(.25,(now-last)/1000);las
  if((sv+=dt)>3&&S.mode!=='title'){sv=0;save()}draw()}
 /* 店内はなめらかに動かすため、描画のたびに進める */
 TU.link(()=>tab==='s'||VW>=900?pane:'',p=>{pane=p;if(VW<900)$('tabS').click()});
-FV.init();let fl0=0,rd0=0;function fframe(now){const dt=Math.min(.1,(now-fl0)/1000);fl0=now;if(FL()&&!document.hidden){if(S.mode==='play'&&!halt()&&!shopping()){/* 倍速でも、1回0.1秒までにまとめて進める */const T=dt*times(),n=Math.ceil(T/.1);for(let i=0;i<n&&S.mode==='play';i++){N2()?tickN(T/n):tickF(T/n);TU.hold()}}const nb=!F||F.own!==S||F.z!==S.up.seat;if(nb)build();/* 決算などの画面の裏は、描き直さない */if(nb||S.mode==='play'&&!HM.show()||now-rd0>500){rd0=now;FV.render()}}requestAnimationFrame(fframe)}requestAnimationFrame(fframe);
+FV.init();let fl0=0,rd0=0,slow=0,half=0,odd=0;function fframe(now){requestAnimationFrame(fframe);/* 描画が追いつかない端末では、絵を1回おきに描く（進む速さは変わらない） */if(!half&&(slow=slow*.97+Math.min(100,now-fl0)*.03)>26)half=1;odd^=1;const dt=Math.min(.1,(now-fl0)/1000);fl0=now;if(FL()&&!document.hidden){if(S.mode==='play'&&!halt()&&!shopping()){/* 倍速でも、1回0.1秒までにまとめて進める */const T=dt*times(),n=Math.ceil(T/.1);for(let i=0;i<n&&S.mode==='play';i++){N2()?tickN(T/n):tickF(T/n);TU.hold()}}const nb=!F||F.own!==S||F.z!==S.up.seat;if(nb)build();/* 決算などの画面の裏は、描き直さない */if(nb||S.mode==='play'&&!HM.show()&&!(half&&odd)||now-rd0>500){rd0=now;FV.render()}}}requestAnimationFrame(fframe);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(S.mode!=='title')save()}else{back();last=performance.now()}});
 function start(d){let s=d&&d.v?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}
  if(s&&s.v===1){S={...fresh(),...s};if(S.mode==='reset'||S.mode==='intro2'||S.mode==='intro3')S.mode='play';/* ホームから開くページで保存されたときは、もとの場面に戻す */for(let n=0;n<5;n++){const m={set:S.hb,how:S.hb,mv:S.hb,fr:S.fb,rk:S.fb,dintro:S.db,dend:S.db,hire:'play',todo:'play',card:S.back};if(!(S.mode in m))break;S.mode=m[S.mode]||'play'}convertN();convert3();if(S.ch===2&&S.c.cur!==S.c.m)mount(S.c.cur);back()}

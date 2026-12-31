@@ -22,7 +22,7 @@ const newN=()=>{const u=new Set([...(S.h?.emp||[]).map(x=>x.n),...S.c.st.flatMap
 const crew3=s=>[...s.staff.cook,...s.staff.hall].filter(x=>x.lo!==undefined);
 /* 現場にいる間は、S(今いる店)を渡されても店の場所が分かるようにする */
 const tyS=s=>LOT[s.i??S.c.st[S.c.m].i].ty,sigO=s=>(s===S?S.c.st[S.c.m].sig:s.sig)||S.sig;
-const pow3=s=>{const l=crew3(s),a=l.length?l.reduce((t,x)=>t+(x.sp+x.ca+x.ch)/3,0)/l.length:0,u=s.up,g=sigO(s),m=g?hitT(g.o,tyS(s)):0;return Math.round(Math.min(100,a*.5*Math.min(1,l.length/SIZE[u.seat].max)+(u.noodle+u.ticket+u.dish)/12*20+u.seat/3*10+u.sign/4*5+m*5))};
+const pow3=s=>{const l=crew3(s),a=l.length?l.reduce((t,x)=>t+(x.sp+x.ca+x.ch)/3,0)/l.length:0,u=s.up,g=sigO(s),m=g?hitT(g.o,tyS(s)):0;return Math.round(Math.min(100,a*.5*Math.min(1,l.length/SIZE[u.seat].max)+(u.noodle+u.ticket+u.dish)/12*20+(Math.min(3,u.seat)/3*10+Math.max(0,u.seat-3)*2)+u.sign/4*5+m*5))};
 const model3=()=>{const l=S.c.st;return l.reduce((a,s)=>a+pow3(s),0)/l.length};
 const sync3=()=>{const c=S.c,s=c.st[c.m];if(s)for(const f of FSN)s[f]=S[f]};
 /* 店長が毎月、店の世話をする。社長が手を入れなくても、力75までは育つ */

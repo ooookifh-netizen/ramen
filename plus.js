@@ -93,4 +93,4 @@ const taste=o=>{const t=tyH(),l=S.tl?.[t]||[],g=sigN(),w=l.some(x=>x.o.join()===
 const esc2=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const person=x=>{const a=[];if(x.sk?.length)a.push('特技：'+x.sk.map(q=>`<b>${SKL[q].n}</b>（${SKL[q].d}）`).join('、'));if(x.rl)a.push(`関係：<b>${x.rl.n}さん${x.rl.t==='f'?'と仲良し':x.rl.t==='r'?'とライバル':x.rl.t==='m'?'の師匠':'の弟子'}</b>${x.bo?'':'（同じ店にいると効きます）'}`);if(!x.sk?.length)a.push('Lv.4で特技を覚えます');return`<p class="ldp">${a.join('<br>')}</p>`};
 function click(v,go){if(v==='open')S.mode='todo';else if(v.startsWith('wk'))wkPick(+v[2]);else if(v.startsWith('o_')){const o=omG();o[v.slice(2)]=o[v.slice(2)]?0:1}else if(v.startsWith('l_'))omG().lim=+v.slice(2);else if(v.startsWith('d_')){const a=v.slice(2).split(':');if(a[1]==='go'){if(N2())goN(+a[0]);S.mode='play';go(a[2])}else todoDo(v.slice(2));at=0}}
-return{led,good,badge,modal,taste,person,click,sea:()=>{const e=SEA[seaI()];return`${e.n}${seaN()}日目${seaE()?'・'+e.e:''}`}}})();
+return{list,led,good,badge,modal,taste,person,click,sea:()=>{const e=SEA[seaI()];return`${e.n}${seaN()}日目${seaE()?'・'+e.e:''}`}}})();

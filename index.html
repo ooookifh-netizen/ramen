@@ -188,18 +188,18 @@ function borrow(part){const room=loanMax()-(S.loan||0),a=part===1?man(room):Math
 function repay(part){const l=S.loan||0,a=Math.min(l,part===1?l:Math.max(10000,Math.ceil(l*part)));if(a<=0||S.money<a)return false;S.loan=l-a;S.money-=a;return true}
 /*/L*/
 </script>
-<script src="extra.js?v=3.2.1"></script>
-<script src="sound.js?v=3.2.1"></script>
-<script src="story.js?v=3.2.1"></script>
-<script src="ch2.js?v=3.2.1"></script>
-<script src="ch3.js?v=3.2.1"></script>
-<script src="daily.js?v=3.2.1"></script>
-<script src="floor.js?v=3.2.1"></script>
-<script src="stores.js?v=3.2.1"></script><script src="rival.js?v=3.2.1"></script><script src="plus.js?v=3.2.1"></script>
-<script src="friends.js?v=3.2.1"></script>
-<script src="home.js?v=3.2.1"></script>
-<script src="guide.js?v=3.2.1"></script><script src="cloud.js?v=3.2.1"></script><script src="dev.js?v=3.2.1"></script>
-<script src="update.js?v=3.2.1"></script>
+<script src="extra.js?v=3.3"></script>
+<script src="sound.js?v=3.3"></script>
+<script src="story.js?v=3.3"></script>
+<script src="ch2.js?v=3.3"></script>
+<script src="ch3.js?v=3.3"></script>
+<script src="daily.js?v=3.3"></script>
+<script src="floor.js?v=3.3"></script>
+<script src="stores.js?v=3.3"></script><script src="rival.js?v=3.3"></script><script src="plus.js?v=3.3"></script>
+<script src="friends.js?v=3.3"></script>
+<script src="home.js?v=3.3"></script>
+<script src="guide.js?v=3.3"></script><script src="cloud.js?v=3.3"></script><script src="dev.js?v=3.3"></script><script src="ui.js?v=3.3"></script>
+<script src="update.js?v=3.3"></script>
 <script>{
 const $=i=>document.getElementById(i),yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円',KEY='ramen-shinya-1';
 const SC=['#7a3b16','#f3dc93','#c9822c','#f4e6cf'];
@@ -224,9 +224,9 @@ fx=(k,a,b,t)=>{if(BG)return;SND.play({clean:'clean',say:'news',pay:t?'pay':'auto
  const e=document.createElement('b');e.textContent=m;const w=$('scene').clientWidth,r=k==='lost'?{x:20,y:250}:{x:Math.min(w-150,Math.max(8,w/2+(a-2.5)*Math.min(640,w-32)/6-36)),y:k==='rp'?150:120};e.style.left=r.x+'px';e.style.top=r.y+'px';if(k==='lost'||k==='angry')e.style.color='#ffb3a3';$('fx').append(e);setTimeout(()=>e.remove(),1200)};
 /* ボタンを押している間は画面を書き換えない（書き換えると、押したことがブラウザに無視されるため） */
 let prs=0;const held=()=>prs&&performance.now()<prs;
-function draw(){if(held())return;document.body.classList.toggle('n2',S.ch===2);document.body.classList.toggle('ch3',S.ch===3);document.body.classList.toggle('help',!!BASE);document.body.classList.toggle('fl',FL());if(FL())migrate();put('ctl',FV.ctl());$('upd').hidden=!UP.has();put('upd',UP.label());HM.draw(put);TU.draw(put);
+function draw(){if(held())return;document.body.classList.toggle('n2',S.ch===2);document.body.classList.toggle('ch3',S.ch===3);document.body.classList.toggle('help',!!BASE);document.body.classList.toggle('fl',FL());if(FL())migrate();put('ctl',FV.ctl());UX.draw(put,{tab,vw:VW});$('upd').hidden=!UP.has();put('upd',UP.label());HM.draw(put);TU.draw(put);
  $('money').className=S.money<0?'neg':'';if(S.ch!==3){setT('money',yen(S.money));setT('rep',Math.round(S.rep));setT('rp',S.rp);if(!N2()&&!BASE)setT('day',S.day+'日目');if(!BASE)clk(S.t/(FL()?hoursOf(S.hr)*HOUR:DAY)*100)}
- if(N2()){setT('day',S.c.day+'日目・'+S.c.st.length+'店');put('stb',NV.bar())}
+ if(N2()){setT('day',S.c.day+'日目');put('stb',NV.bar())}
  if(S.ch===3){C3.draw();setT('pause',paused?'再開':'一時停止');return modal()}
  if(BASE){setT('day','残り'+Math.ceil(S.help)+'秒');clk(S.help/(S.hm||30)*100)}
  const a=FL()?actF():act(),n=seatsN();let cooking=0;
@@ -244,19 +244,19 @@ function draw(){if(held())return;document.body.classList.toggle('n2',S.ch===2);d
  S.q.forEach((c,i)=>$('street').children[i].querySelector('.bar i').style.width=Math.max(0,c.p/(c.m||32)*100)+'%');
  }
  const cnt=FL()?FV.cnt():[S.seats.filter(x=>x.s==='sit').length,S.seats.filter(x=>x.s==='wait').length,S.seats.filter(x=>x.s==='ready').length,S.seats.filter(x=>x.s==='dirty').length],mx=Math.max(...cnt),free=S.seats.some((x,i)=>i<n&&x.s==='empty');
- put('flow',[['ticket','注文をとる'],['','調理'],['hall','配る'],['dish','片付け']].map(([k,l],i)=>`<button ${k?`data-do="${k}"`:'disabled'} class="${mx>1&&cnt[i]===mx?'jam':''}">${l}<b>${cnt[i]}${mx>1&&cnt[i]===mx?' 詰まり':''}</b></button>`).join(''));
+ put('flow',[['ticket',FL()?'注文':'注文をとる'],['','調理'],['hall','配る'],['dish','片付け']].map(([k,l],i)=>`<button ${k?`data-do="${k}"`:'disabled'} class="${mx>1&&cnt[i]===mx&&!(k&&UX.flow()===k)?'jam':cnt[i]?'':'z'} ${k&&UX.flow()===k?'nx':''}">${l}<b>${cnt[i]}${mx>1&&cnt[i]===mx?' 詰まり':''}</b></button>`).join(''));
  put('ticket',a?`${bowl(a.o,a.k)}<div><p>${a.vip?'<b>食通の注文</b>（素早く正確に）':a.reg!==undefined?`<b>${RGL[a.reg].n}</b>（${RGL[a.reg].j}）`:a.sig?`<b>看板商品「${esc(sigN()?.n||'')}」</b>`:'注文'}${a.miss?'　間違えたのでチップなし':''}</p><ol>${a.reg!==undefined&&S.regs[a.reg]>1?'<li>いつもの</li>'+[N,SP,T].map((l,i)=>i<a.k?`<li class="done">${l[a.o[i]]}</li>`:'').join(''):[N,SP,T].map((l,i)=>`<li class="${i<a.k?'done':''}">${l[a.o[i]]}</li>`).join('')}</ol>${S.combo>1?`<p style="color:#b3200c;font-weight:900">コンボ ${S.combo}　チップ${tipX().toFixed(1)}倍</p>`:''}</div>`:`${bowl([0,0,0],0)}<p>${cnt[2]?'できた丼を配りましょう。':cnt[0]?'「注文をとる」を押しましょう。':cnt[3]?'席を片付けましょう。':cooking?'バイトが調理中です。':'手が空いています。'}</p>`);
- const row=(l,r,cs)=>'<div>'+l.map((x,i)=>r===1&&!soups().includes(i)?'':`<button data-r="${r}" data-v="${i}" class="${a&&a.k===r?'':'off'}"><i style="background:${cs[i]}"></i>${x}</button>`).join('')+'</div>';
- put('picks',row(N,0,['#fff1b8','#ffd04f'])+row(SP,1,SC)+row(T,2,['#e59a7c','#ff9d1e','#4f9a3a','#1d3029']));
+ const row=(l,r,cs)=>'<div>'+l.map((x,i)=>r===1&&!soups().includes(i)?'':`<button data-r="${r}" data-v="${i}" class="${a&&a.k===r?a.o[r]===i&&UX.hint()?'nx':'':'off'}"><i style="background:${cs[i]}"></i>${x}</button>`).join('')+'</div>';
+ {const l=[()=>row(N,0,['#fff1b8','#ffd04f']),()=>row(SP,1,SC),()=>row(T,2,['#e59a7c','#ff9d1e','#4f9a3a','#1d3029'])];/* 店では、いま選ぶ材料だけを大きく出す */put('picks',BASE||!FL()?l.map(q=>q()).join(''):a?`<p>${['麺','スープ','具'][a.k]}を選ぶ（${a.k+1}／3）</p>`+l[a.k]():'')}
  const ups=(o,l,cur,u)=>Object.entries(o).map(([k,x])=>{const c=x.c[l[k]];const can=c!==undefined&&cur>=c;return`<div class="up ${can?'can':''}"><div>${can?'<em>強化できます</em>':''}<strong>${x.n}</strong>　Lv.${l[k]}<small>${x.d}${x.w?`（日給${x.w}円から。毎日成長する）${l[k]?crewOf(k).map(p=>`<br>${p.n}：${TR[p.t].n}、速さ${Math.round(p.sp*100)}%、日給${yen(Math.round(p.pay*x.w/10)*10)}`).join(''):''}`:''}</small></div><button data-buy="${k}" ${c===undefined||cur<c?'disabled':''}>${c===undefined?'最大':u(c)}</button></div>`}).join('');
  put('stp',N2()?NV.top(yen):'');if(S.tut===8||pane==='rv'&&!N2())pane='st';if(N2())initR();
  /* 強化の画面が見えていない間は、件数の表示だけ0.6秒ごとに直す */
- if(VW>=900||tab==='s'||performance.now()-shT>600){shT=performance.now();put('rvp',RV.pane(yen));document.querySelectorAll('#shop [data-pane]').forEach(e=>e.hidden=e.dataset.pane!==pane);{const k=VW+tab;if(topK!==k){topK=k;$('stabs').style.top=(VW<900?$('tabs').getBoundingClientRect().height+52:52)+'px'}}put('revp',FV.revUI());put('staffp',FV.staffUI(yen));put('hrsp',FV.hrUI());put('ups',ups({noodle:U.noodle,ticket:U.ticket,dish:U.dish,seat:U.seat,sign:U.sign},S.up,S.money,yen));put('recs',ups(R,S.rec,S.rp,c=>'レシピ '+c));{const cn=id=>document.querySelectorAll(`#${id} .can`).length,B={st:FV.alerts(),eq:cn('ups'),ta:cn('recs'),rv:0},rvn=N2()&&openR(S,st0())?1:0,bg=(n,r,t)=>n?`<span class="bdg ${r?'r':''}" aria-label="${t}${n}件">${r?'!':''}${n}</span>`:'';put('stabs',PANES.filter(p=>p[0]!=='rv'||N2()).map(([k,l])=>`<button role="tab" data-pn="${k}" aria-selected="${k===pane}" class="${k===pane?'on':''}">${l}${k==='rv'?bg(rvn,1,'相手の動き'):bg(B[k],k==='st',k==='st'?'異常':'強化できる')}</button>`).join(''));put('tabS','強化する'+bg(B.st+rvn,1,'異常')+bg(B.eq+B.ta,0,'強化できる'))}
+ if(VW>=900||tab==='s'||performance.now()-shT>600){shT=performance.now();put('rvp',RV.pane(yen));document.querySelectorAll('#shop [data-pane]').forEach(e=>e.hidden=e.dataset.pane!==pane);{const k=VW+tab;if(topK!==k){topK=k;$('stabs').style.top=(VW<900?$('tabs').getBoundingClientRect().height+52:52)+'px'}}put('revp',FV.revUI());put('staffp',FV.staffUI(yen));put('hrsp',FV.hrUI());put('ups',ups({noodle:U.noodle,ticket:U.ticket,dish:U.dish,seat:U.seat,sign:U.sign},S.up,S.money,yen));put('recs',ups(R,S.rec,S.rp,c=>'レシピ '+c));{const cn=id=>document.querySelectorAll(`#${id} .can`).length,B={st:FV.alerts(),eq:cn('ups'),ta:cn('recs'),rv:0},rvn=N2()&&openR(S,st0())?1:0,bg=(n,r,t)=>n?`<span class="bdg ${r?'r':''}" aria-label="${t}${n}件">${r?'!':''}${n}</span>`:'';put('stabs',PANES.filter(p=>p[0]!=='rv'||N2()).map(([k,l])=>`<button role="tab" data-pn="${k}" aria-selected="${k===pane}" class="${k===pane?'on':''}">${l}${k==='rv'?bg(rvn,1,'相手の動き'):bg(B[k],k==='st',k==='st'?'異常':'強化できる')}</button>`).join(''));put('tabS',UX.ic('s')+'強化'+bg(B.st+rvn,1,'異常')+bg(B.eq+B.ta,0,'強化できる'))}
  put('goal',N2()?NV.goal(yen):S.clear?'1章クリア済み。このまま店を育てられます。<br><button data-go="ch2" style="background:var(--cream);color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;margin-top:6px;font-weight:900">2章へ進む</button>':S.boss?`1章の目標：大型店（30席）にして、2号店の開店資金をためる<br>今の店：${sz().n}（${sz().seats}席）<br>${yen(Math.max(0,own1()))}／${yen(FUND)}（借りたお金は数えません）`:`最初の目標：店長になる<br>4つの自動化をそろえましょう（今 ${AUTO4.filter(k=>S.up[k]).length}／4）<br>${AUTO4.map(k=>(S.up[k]?'済 ':'未 ')+U[k].n).join('　')}`);
  put('loan',loanUI(yen,'日'));put('regb',regUI());if(sig.sigb!==sigUI()){put('sigb',sigUI());$('signame').value=sg.n}}
  const nw=S.ev?(S.ev.k==='tv'?'テレビ局が取材したいそうです。<div><button data-ans="0">受ける（客が殺到）</button><button data-ans="1">断る（評判が少し上がる）</button></div>':'食材の匂いが少しおかしい。食中毒の疑いがあります。<div><button data-ans="0">全部入れ替える</button><button data-ans="1">このまま使う</button></div>'):newsT>0?news:'';
  $('news').hidden=!nw;put('news',nw);
- setT('pause',paused?'再開':'一時停止');put('tabK',tab!=='s'||VW>=900?'厨房':'厨房に戻る'+(shopping()?'<small>停止中</small>':''));{const h='やること'+(BASE?'':PL.badge());put('tabT',h);put('todoB',h)}modal()}
+ setT('pause',paused?'再開':'一時停止');put('tabK',UX.ic('k')+'店'+(shopping()?'<small>停止中</small>':''));{const h='やること'+(BASE?'':PL.badge());put('tabT',UX.ic('t')+h);put('todoB',h)}modal()}
 const warn=()=>S.red?`<p class="warn">所持金がマイナスです。あと${3-S.red}日続くと倒産します。</p>`:'';
 function modal(){const m=S.mode;let h='';const L=S.last;
  if(m==='title')h=`${bowl([1,0,1])}<h1>深夜のラーメン屋</h1><p>注文を聞いて、作って、配って、片付ける。小さな屋台を、全国一のラーメン会社に育てましょう。</p><p><b>初めての方は、手順を見ながら始めるのがおすすめです。</b>1杯の作り方から、順番に案内します。</p><button data-tu="start">手順を見ながら始める</button><button data-go="play">すぐに始める</button><button data-hm="home" class="sk">ホームに戻る</button>`;
@@ -316,6 +316,8 @@ function go(e,el){prs=0;const d=el.dataset,pre={money:S.money,rp:S.rp,dirty:S.se
  else if(d.mx)MX.click(d.mx,el,save);
  else if(d.hm){HM.click(d.hm);if(d.hm==='play')paused=false;save()}
  else if(d.up)UP.click(save);
+ else if(d.nx){UX.click();save()}
+ else if(d.ux)UX.set(d.ux);
  else if(d.fast){S.fast=+d.fast;save()}
  else if(d.auto){S.auto=d.auto==='m'?'':d.auto;if(F)F.idle=0;save()}
  else if(d.hr||d.sf){FV.act(d);wait=0;save()}

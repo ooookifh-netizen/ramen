@@ -1,6 +1,17 @@
 /* おまかせ・やること・今週の目標・季節・スタッフの関係と特技・味の開発 */
 /*LP*/
 const omG=()=>S.om||(S.om={rest:S.ch===2?1:0,grow:0,buy:0,guard:0,lim:20000});
+/* ---- 人数の調整：営業中の詰まり具合を見て、店長が厨房とホールの人を動かす ---- */
+const fitK=x=>x.sp*.5+x.ca*.5,fitH=x=>x.sp*.35+x.ch*.4+x.ca*.25,onW=k=>S.staff[k].filter(x=>!x.off&&!x.sick);
+const balOK=()=>S.om?.bal&&S.boss&&!S.help&&!S.daily&&(!N2()||!!bossOf(S));
+function balF(dt){if(!balOK())return;const b=F.bl||(F.bl={k:0,h:0,t:0}),c=onW('cook').length,h=onW('hall').length;if(c+h<2)return;
+ const kq=F.clean>0?F.ord.filter(o=>!o.by).length:0,dirty=F.s.filter(s=>s.d&&!s.r).length,hq=F.pass.filter(p=>!p.r).length*1.2+dirty+(S.up.ticket?0:F.g.filter(g=>g.s==='sit'&&!g.at).length)+(S.up.dish?0:F.clean<3?F.dirt*.5:0),e=Math.min(1,dt/5);
+ b.k+=(kq/Math.max(1,c)-b.k)*e;b.h+=(hq/Math.max(1,h)-b.h)*e;b.t-=dt;if(b.t>0)return;
+ const to=h>1&&(b.k>b.h*1.6+.7||!c)?'cook':c>1&&(b.h>b.k*1.6+.7||!h)?'hall':'';if(!to)return;const from=to==='cook'?'hall':'cook',g=x=>(to==='cook'?fitK(x)-fitH(x):fitH(x)-fitK(x))-(x.mg?6:0);
+ /* 手に何も持っていない人の中から、向いた人を選ぶ */
+ const l=onW(from).filter(x=>{const a=F.a.find(a=>a.w===x);return a&&!a.hold&&!a.bw&&(a.act===''||a.act==='sit'||!a.st.length)}).sort((x,y)=>g(y)-g(x));if(!l.length)return;const x=l[0];swapRole(from,S.staff[from].indexOf(x));b.t=9;b.k=b.h=0;if(!BG)fx('say','店長の判断で、'+x.n+'さんが'+(to==='cook'?'厨房':'ホール')+'に回りました')}
+/* 閉店後：人数はそのままで、向き不向きに合わせて入れ替える */
+function balN(){for(let n=0;n<3;n++){let q=null;for(const x of S.staff.cook)for(const y of S.staff.hall){const g=fitK(y)+fitH(x)-fitK(x)-fitH(y);if(g>10&&(!q||g>q.g))q={x,y,g}}if(!q)return;const i=S.staff.cook.indexOf(q.x),j=S.staff.hall.indexOf(q.y);S.staff.cook[i]=q.y;S.staff.hall[j]=q.x}}
 /* ほかの店のことを、見ている店を替えずに行う */
 const onAt=(k,fn)=>{if(!N2()||k===S.c.m)return fn();const m=S.c.m;if(F)FM.set(st0(),F);mount(k);const r=fn();if(F)FM.set(st0(),F);mount(m);return r};
 const eachS=fn=>N2()?S.c.st.map((s,k)=>onAt(k,()=>fn(k,s))):[fn(0,null)];
@@ -27,7 +38,7 @@ function bondDay(G,N){const all=new Set(),K=[];eachS(()=>crewAll().forEach(({x})
  if(K.length>2)G.push('スタッフが、合わせて'+K.length+'個の特技を覚えました');else G.push(...K)}
 /* ---- おまかせ：閉店後に店長が動く。2日分の支払いは必ず残す ---- */
 function omDay(G){const o=omG();if(!S.boss)return;const keep=(N2()?dueN():wageF()+rentF()+interest())*2;let left=o.lim;const sum={},ok=p=>p<=left&&S.money-p>=keep,go=(l,fn)=>{const b=S.money;fn();const p=b-S.money;left-=p;sum[l]=(sum[l]||0)+p};
- const L=[],B=[];eachS((k,s)=>{if(s&&!bossOf(S))return;
+ const L=[],B=[];eachS((k,s)=>{if(s&&!bossOf(S))return;if(o.bal)balN();
   if(o.rest&&!s)for(const{x}of crewAll()){if(x.ofA&&x.hp>70){x.off=false;x.ofA=0}else if(!x.off&&x.hp<34){x.off=true;x.ofA=1}}
   const m=s&&o.guard&&s.rv&&s.rv.nx;if(m&&openR(S,s)){const q={cut:'cut',ad:'fly',menu:'lim',pull:'keep'}[m],p={cut:0,ad:FLY,menu:LIM,pull:keepC()}[m];if(ok(p)){go('ライバルへの備え',()=>actR(q));if(!p)sum['値下げで対抗']=0}}
   if(o.grow)crewAll().forEach(({x,k:r})=>L.push({k,r,x}));if(o.buy)B.push(k)});
@@ -63,7 +74,7 @@ const Y=n=>n.toLocaleString()+'円',rw=c=>c.m?Y(c.m):'レシピ'+c.r;
 const wk=()=>{const w=S.wk;if(!S.boss||!w)return'';if(w.c){const c=w.c,p=c.t==='lost'?`いま${c.v}人`:`いま${c.v.toLocaleString()}`;return`<div class="wkb"><b>今週の目標：${WK[c.t](c.g)}</b><br>${p}　残り${7-c.d}日　ごほうび ${rw(c)}<i><u style="width:${Math.min(100,c.v/c.g*100)}%"></u></i></div>`}return w.o?`<div class="wkb"><b>今週の目標を1つ選びましょう</b>${w.o.map((c,i)=>`<button data-pl="wk${i}">${WK[c.t](c.g)}<br><small>ごほうび ${rw(c)}</small></button>`).join('')}</div>`:''};
 /* 決算画面に足す分 */
 const led=()=>wk(),good=l=>(l||[]).map(t=>`<p class="gd">${String(t).replace(/[&<>]/g,'')}</p>`).join('');
-const om=()=>{if(!S.boss)return'<h3 class="th">おまかせ</h3><p>店長になると、店の世話を自動で任せられます。</p>';const o=omG(),r=(k,n,d)=>`<div class="omt"><span><b>${n}</b><small>${d}</small></span><button data-pl="o_${k}" class="${o[k]?'on':''}" aria-pressed="${!!o[k]}">${o[k]?'任せる':'自分で'}</button></div>`;return`<h3 class="th">おまかせ</h3><p>閉店後に、店長が代わりにします。${N2()?'店長のいない店では動きません。':''}</p>${r('rest','疲れた人を休ませる','元気になったら、出勤に戻します')}${r('grow','スタッフを育てる','費用の安い人から順に育てます')}${r('buy','設備を強化する','安いものから順に買います')}${N2()?r('guard','ライバルに備える','知らせが来たら、手を打ちます'):''}<p style="margin:10px 0 0"><b>1日に使ってよい金額</b>（${N2()?'全店の合計。':''}2日分の支払いは必ず残します）</p><div class="lm">${[5000,20000,50000,100000].map(v=>`<button data-pl="l_${v}" class="${o.lim===v?'on':''}">${v/1e4>=1?v/1e4+'万円':Y(v)}</button>`).join('')}</div>`};
+const om=()=>{if(!S.boss)return'<h3 class="th">おまかせ</h3><p>店長になると、店の世話を自動で任せられます。</p>';const o=omG(),r=(k,n,d)=>`<div class="omt"><span><b>${n}</b><small>${d}</small></span><button data-pl="o_${k}" class="${o[k]?'on':''}" aria-pressed="${!!o[k]}">${o[k]?'任せる':'自分で'}</button></div>`;return`<h3 class="th">おまかせ</h3><p>店長が代わりにします。人数の調整は営業中に、ほかは閉店後に行います。${N2()?'店長のいない店では動きません。':''}</p>${r('rest','疲れた人を休ませる','元気になったら、出勤に戻します')}${r('bal','厨房とホールの人数を調整する','営業中の混み具合を見て、向いた人を動かします')}${r('grow','スタッフを育てる','費用の安い人から順に育てます')}${r('buy','設備を強化する','安いものから順に買います')}${N2()?r('guard','ライバルに備える','知らせが来たら、手を打ちます'):''}<p style="margin:10px 0 0"><b>1日に使ってよい金額</b>（${N2()?'全店の合計。':''}2日分の支払いは必ず残します）</p><div class="lm">${[5000,20000,50000,100000].map(v=>`<button data-pl="l_${v}" class="${o.lim===v?'on':''}">${v/1e4>=1?v/1e4+'万円':Y(v)}</button>`).join('')}</div>`};
 let cache=[],at=0;const list=()=>{if(performance.now()-at>500||S.mode==='todo'){at=performance.now();cache=todoL()}return cache};
 const badge=()=>{const l=list(),u=l.filter(x=>x.u).length,w=S.boss&&S.wk?.o?1:0;return u?`<span class="bdg r">!${u}</span>`:l.length+w?`<span class="bdg">${l.length+w}</span>`:''};
 const todo=()=>{const l=[...list()].sort((a,b)=>b.u-a.u),it=x=>`<div class="tdi ${x.u?'u':''}"><b>${x.k>=0&&N2()?nameN(x.k)+'：':''}${x.t}</b><div class="bs">${x.b.map(([n,a,d])=>`<button data-pl="d_${x.k}:${a}" ${d?'disabled':''}>${n}</button>`).join('')}</div></div>`,u=l.filter(x=>x.u),q=l.filter(x=>!x.u);return`<h2>やること</h2>${wk()}${u.length?`<h3 class="th">急ぎ ${u.length}件</h3>${u.map(it).join('')}`:'<p class="gd">急ぎの用事はありません。</p>'}${q.length?`<h3 class="th">できること ${q.length}件</h3>${q.map(it).join('')}`:''}${om()}<button data-go="play" style="background:var(--wood)">とじる</button>`};
